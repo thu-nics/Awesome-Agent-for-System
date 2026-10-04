@@ -1,0 +1,177 @@
+{
+  "_comment": "Single definition of the list's vocabularies. Every tag the README renders is supposed to come from these lists; the check that enforces that is not written yet, so for now this file is the contract and `python3 tools/build.py --check` only proves the README matches whatever the data already says. The L1-L4 axis comes from the team's `Agent-for-System 四层优化层次` note: 从算法/Agent 侧到系统侧，越往下越改系统本体；同一工作可跨层交叉引用。",
+  "levels": [
+    {
+      "id": "L1",
+      "name": "General Agent Capability",
+      "short": "Agents optimized for general tasks",
+      "what": "通用 Agent 能力：workflow/多 agent 编排、harness、进化搜索外环、post-training/agentic RL、自评与记忆",
+      "measures": "agent",
+      "question": "不特化到某类系统，先把「能搜、能验、能长跑」做强"
+    },
+    {
+      "id": "L2",
+      "name": "System-Specialized Agent",
+      "short": "Agents optimized for systems tasks",
+      "what": "面向系统任务的 Agent：system knowledge、任务分解与规划、profile-in-the-loop、正确性/性能 verification、专用模型或 agentic RL",
+      "measures": "agent",
+      "question": "通用 agent 不够，把专家调系统闭环产品化"
+    },
+    {
+      "id": "L3",
+      "name": "Agent-Native Interface",
+      "short": "Systems exposing agent-friendly interfaces",
+      "what": "系统接入面：skills/MCP/工具链、可观测与可验证接口、agent-visible DSL/IR、评测与发布流水线",
+      "measures": "system",
+      "question": "不先大改系统架构，先让 Agent 接得上、验得了、复用得了"
+    },
+    {
+      "id": "L4",
+      "name": "Agent-Native Architecture",
+      "short": "Systems (re)architected around agents",
+      "what": "系统架构与代码本体：代码规模与间接层、模块边界、ATE、为 Agent 共设计的运行时/训练栈",
+      "measures": "system",
+      "question": "为 Agent 可演进性重写系统"
+    }
+  ],
+  "vocabularies": {
+    "facets": [
+      "Multi-Agent Systems",
+      "RL & Training",
+      "Search & Evolution",
+      "Context Engineering & Harness",
+      "Memory, Skills & Knowledge",
+      "Verification & Evaluation",
+      "Domain-Specific Agents",
+      "General Agent Capability"
+    ],
+    "goals": [
+      "Runtime Efficiency",
+      "Engineering Efficiency",
+      "Task Effectiveness",
+      "Correctness & Reliability",
+      "Agent-Friendliness",
+      "Evaluation",
+      "Safety & Security"
+    ],
+    "measures": [
+      "Code Generation",
+      "Correctness",
+      "Efficiency & Performance",
+      "End-to-End Tasks",
+      "Modeling & Reasoning",
+      "Knowledge & Understanding",
+      "Exploration & Search"
+    ]
+  },
+  "parts": {
+    "I": {
+      "title": "Part I: Agent Methods",
+      "blurb": "What is optimized: the agent itself — its search & selection strategy, context, memory, skills, multi-agent coordination, and training. One flat table; every entry is tagged with all the agent facets it involves.",
+      "tag_label": "Facet tags"
+    },
+    "II": {
+      "title": "Part II: System Domains",
+      "blurb": "What is optimized: a concrete system — kernels, compilers, OS, databases, networks, clusters, chips — with an agent in the loop.",
+      "tag_label": "Optimization goals",
+      "sections": [
+        {
+          "name": "Agent-Landed PRs",
+          "blurb": "Real pull requests landed by agents in production OSS projects — arguably the strongest evidence of agent capability.",
+          "kind": "pr"
+        },
+        {
+          "name": "Kernel & Operator Generation",
+          "blurb": "GPU/NPU kernels, operator generation, kernel DSLs"
+        },
+        {
+          "name": "Compiler & Program Optimization",
+          "blurb": "Compilers, code optimization, program synthesis"
+        },
+        {
+          "name": "OS & Runtime",
+          "blurb": "Linux, schedulers, eBPF, file systems, storage"
+        },
+        {
+          "name": "Database & Data Systems",
+          "blurb": "Databases, data warehouses, graph/data systems"
+        },
+        {
+          "name": "Networking",
+          "blurb": "Network management, diagnosis, 5G/6G, SDN, optical"
+        },
+        {
+          "name": "Cloud & Cluster Operations",
+          "blurb": "Cloud ops, Kubernetes, cluster scheduling, AIOps"
+        },
+        {
+          "name": "LLM Serving, Training & Agent Infra",
+          "blurb": "Inference serving, distributed training, ML platforms, agent runtimes"
+        },
+        {
+          "name": "Hardware & Chip Design",
+          "blurb": "EDA, RTL, architecture, accelerators, HW/SW co-design"
+        },
+        {
+          "name": "HPC & Scientific Computing",
+          "blurb": "HPC facilities, workflows, numerical computing"
+        },
+        {
+          "name": "Security & Testing",
+          "blurb": "Security, vulnerability discovery, testing, verification"
+        },
+        {
+          "name": "General Software Engineering",
+          "blurb": "General SE, repository-level code, program repair"
+        },
+        {
+          "name": "Cross-Domain & General Systems",
+          "blurb": "Cross-domain, generic, and vision-level systems work"
+        }
+      ]
+    },
+    "III": {
+      "title": "Part III: Benchmarks",
+      "blurb": "Benchmarks evaluating agent capability on systems tasks (L1/L2) and system agentability (L3/L4).",
+      "tag_label": "What it measures",
+      "sections": [
+        {
+          "name": "Kernel & Operator Generation",
+          "blurb": "GPU/NPU kernels, operator generation, kernel DSLs"
+        },
+        {
+          "name": "Database & Data Systems",
+          "blurb": "Databases, data warehouses, graph/data systems"
+        },
+        {
+          "name": "Cloud & Cluster Operations",
+          "blurb": "Cloud ops, Kubernetes, cluster scheduling, AIOps"
+        },
+        {
+          "name": "LLM Serving, Training & Agent Infra",
+          "blurb": "Inference serving, distributed training, ML platforms, agent runtimes"
+        },
+        {
+          "name": "Hardware & Chip Design",
+          "blurb": "EDA, RTL, architecture, accelerators, HW/SW co-design"
+        },
+        {
+          "name": "HPC & Scientific Computing",
+          "blurb": "HPC facilities, workflows, numerical computing"
+        },
+        {
+          "name": "General Software Engineering",
+          "blurb": "General SE, repository-level code, program repair"
+        },
+        {
+          "name": "Cross-Domain & General Systems",
+          "blurb": "Cross-domain, generic, and vision-level systems work"
+        }
+      ]
+    }
+  },
+  "provenance_legend": {
+    "workshop-only": "workshop-only — 只有 workshop 节目页，无一手论文/代码链接",
+    "no-link": "no link — 条目暂无任何链接"
+  }
+}
