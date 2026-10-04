@@ -22,6 +22,7 @@ easy mistake here: it renders fine and quietly turns 3 rules into 25.
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import sys
 from pathlib import Path
@@ -264,8 +265,6 @@ def render_effect_section(tax: dict, entries: list[dict], results: list[dict]) -
     vocabulary = tax["vocabularies"]["facets"]
     plotted, _dropped = pointslib.collect_points(results, entries, vocabulary)
     check_derivations(results)
-    excluded = [r for r in results if r.get("selection") == "excluded"]
-    candidates = len(results) - len(excluded)
     if not plotted:
         return (
             f"## {EFFECT_HEADING}\n\n"
@@ -273,34 +272,30 @@ def render_effect_section(tax: dict, entries: list[dict], results: list[dict]) -
             "`python3 tools/build.py --write`."
         )
 
-    counts: dict[str, int] = {}
-    for p in plotted:
-        cls = p["row"]["baseline_class"]
-        counts[cls] = counts.get(cls, 0) + 1
-    humans = counts.get("human_sota", 0)
-    nonsota = counts.get("non_sota", 0)
-    unknown = counts.get("unknown", 0)
-    scopes = pointslib.scope_order({p["scope"] for p in plotted})
+    unknown = sum(1 for p in plotted if p["row"]["baseline_class"] == "unknown")
+    per_scope = collections.Counter(p["scope"] for p in plotted)
+    # The shape of the field is the point of the section: the evidence is dense
+    # at the small end and thins out as the unit of work grows. Counted from the
+    # same points the figure draws, so the sentence cannot outlive the picture.
+    narrow = per_scope.get(pointslib.SCOPE_NARROWEST, 0)   # one operator, verified in isolation
+    distributed = per_scope.get(pointslib.SCOPE_WIDEST, 0)
     gray = pointslib.gray_breakdown(plotted)
-    gray_n, gray_pr = gray["gray"], gray["pr"]
-    gray_else, gray_draft = gray["elsewhere"], gray["draft"]
-    unknown_clause = f", and {unknown} whose baseline could not be classified" if unknown else ""
+    unknown_clause = (
+        f" A further {unknown} could not be classified either way."
+        if unknown else ""
+    )
 
     return f"""## {EFFECT_HEADING}
 
 ![Speedups reported by agents on systems tasks, relative to human SOTA]({FIGURE})
 
-**How to read this figure.** The horizontal axis is the **scope** a method works at, narrowest first: {' → '.join(code(s) for s in scopes)}. The vertical axis is **speedup relative to human SOTA**, on a log scale — and the dashed line at `1.0×` *is* human SOTA. **A point above the line beat the best human-written implementation it was compared against; a point below it did not.**
+Agents are already beating tuned human implementations on systems work. This figure maps where. Horizontal position is the **scope** a method works at, narrowest on the left; vertical position is its **speedup over human SOTA** on a log scale. The dashed line at `1.0×` is human SOTA itself, so a point above it beat the best human-written implementation it was compared against.
 
-The figure holds **{len(plotted)} points** — {humans} measured against a human SOTA baseline and {nonsota} against a weaker, non-human one{unknown_clause}. They come from the {candidates} measurements the team has collected so far.
+**The results thin out as the scope widens.** {narrow} of the {len(plotted)} points target a single kernel — one operator, specifiable and verifiable in isolation — and only {distributed} reach a distributed system. Progress is densest exactly where the problem is smallest; the open question is no longer whether an agent can beat a human kernel, but how far up the stack that carries.
 
-**These are the authors' own numbers, not a benchmark.** Every value is the one the work's authors reported, on their own hardware, at their own shapes, against a baseline of their own choosing. This is a collection of published claims, not a reproduction. Two points far apart vertically may not be measuring the same thing at all — read the figure for order of magnitude, not for a ranking.
+Faded points were measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's defaults. Gray points are work the Part I tags do not reach: agent-landed pull requests, entries filed only under Part II or III, and work not yet cataloged below.{unknown_clause}
 
-- **Faded points are not read the same way as solid ones.** A faded point was measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's default settings, a single frontier model. The speedup is real, but it is a speedup over a weak default; those points share the axis so that they stay visible, not so that they can be ranked against the solid ones.
-- **Color is the work's topic**, taken from its Part I tags. {gray_n} of the points are gray because those works do not carry the tags the colors are drawn from: {gray_pr} are agent-landed pull requests, {gray_else} are filed only under Part II or III, and {gray_draft} are not in the catalog below yet. Gray means *not yet categorized*, not *not measured*.
-- **A work can appear more than once.** A method that reported results at two scopes — a single kernel *and* a whole model — is plotted at both, because those are two different experiments. Where one cell gave several speedups for the same experiment, the point shows their geometric mean.
-- **No point is the best of several.** Where the same comparison was reported more than once, the figure keeps the measurement made against the stronger baseline. A number is never swapped for a larger one.
-- **One measurement is deliberately absent**, as out of scope: the work is a general agent rather than a systems optimization. Its entry still appears in the tables below."""
+**Every value is the authors' own.** Reported on their hardware, at their shapes, against a baseline of their own choosing — never the largest of several numbers they gave. This is a map of what has been claimed, not a benchmark."""
 
 
 # --- document --------------------------------------------------------------

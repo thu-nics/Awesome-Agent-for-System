@@ -30,6 +30,11 @@ SCOPE_ORDER = [
     "Multi-Instance / Distributed",
 ]
 
+# The two ends of that axis, named, because the README's claim about the shape
+# of the field is a claim about these two bands specifically.
+SCOPE_NARROWEST = SCOPE_ORDER[0]
+SCOPE_WIDEST = SCOPE_ORDER[-1]
+
 
 def scope_order(present) -> list[str]:
     """`present` in canonical order, then anything the canonical list omits.

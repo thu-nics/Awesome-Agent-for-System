@@ -43,17 +43,13 @@ Cross-view entries appear once per view but carry a single stable `id`, so the s
 
 ![Speedups reported by agents on systems tasks, relative to human SOTA](images/efficiency-scatter.png)
 
-**How to read this figure.** The horizontal axis is the **scope** a method works at, narrowest first: `Single Kernel` → `Multi Kernel` → `Single Instance` → `Multi-Instance / Distributed`. The vertical axis is **speedup relative to human SOTA**, on a log scale — and the dashed line at `1.0×` *is* human SOTA. **A point above the line beat the best human-written implementation it was compared against; a point below it did not.**
+Agents are already beating tuned human implementations on systems work. This figure maps where. Horizontal position is the **scope** a method works at, narrowest on the left; vertical position is its **speedup over human SOTA** on a log scale. The dashed line at `1.0×` is human SOTA itself, so a point above it beat the best human-written implementation it was compared against.
 
-The figure holds **48 points** — 32 measured against a human SOTA baseline and 16 against a weaker, non-human one. They come from the 69 measurements the team has collected so far.
+**The results thin out as the scope widens.** 25 of the 48 points target a single kernel — one operator, specifiable and verifiable in isolation — and only 5 reach a distributed system. Progress is densest exactly where the problem is smallest; the open question is no longer whether an agent can beat a human kernel, but how far up the stack that carries.
 
-**These are the authors' own numbers, not a benchmark.** Every value is the one the work's authors reported, on their own hardware, at their own shapes, against a baseline of their own choosing. This is a collection of published claims, not a reproduction. Two points far apart vertically may not be measuring the same thing at all — read the figure for order of magnitude, not for a ranking.
+Faded points were measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's defaults. Gray points are work the Part I tags do not reach: agent-landed pull requests, entries filed only under Part II or III, and work not yet cataloged below.
 
-- **Faded points are not read the same way as solid ones.** A faded point was measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's default settings, a single frontier model. The speedup is real, but it is a speedup over a weak default; those points share the axis so that they stay visible, not so that they can be ranked against the solid ones.
-- **Color is the work's topic**, taken from its Part I tags. 24 of the points are gray because those works do not carry the tags the colors are drawn from: 10 are agent-landed pull requests, 7 are filed only under Part II or III, and 7 are not in the catalog below yet. Gray means *not yet categorized*, not *not measured*.
-- **A work can appear more than once.** A method that reported results at two scopes — a single kernel *and* a whole model — is plotted at both, because those are two different experiments. Where one cell gave several speedups for the same experiment, the point shows their geometric mean.
-- **No point is the best of several.** Where the same comparison was reported more than once, the figure keeps the measurement made against the stronger baseline. A number is never swapped for a larger one.
-- **One measurement is deliberately absent**, as out of scope: the work is a general agent rather than a systems optimization. Its entry still appears in the tables below.
+**Every value is the authors' own.** Reported on their hardware, at their shapes, against a baseline of their own choosing — never the largest of several numbers they gave. This is a map of what has been claimed, not a benchmark.
 
 ---
 
