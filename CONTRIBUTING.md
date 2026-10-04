@@ -24,6 +24,7 @@ are the team that maintains the list.
 | `data/config.json` | venue 规范化规则、链接黑名单、图的哈希 | — |
 | `data/overrides.json` | 迁移期的人工裁定记录（迁移冻结后可删） | — |
 | `README.md` | **生成物，不要手改** | — |
+| `images/overview.png` | 生成物，`tools/plot_overview.py` 画的（README 的 Overview 章节） | — |
 | `images/efficiency-scatter.png` | 生成物，`tools/plot.py` 画的 | — |
 
 `README.md` 里三张表都由 `data/entries.jsonl` 渲染，**一个作品在三个视图里是同一个 `id`**，所以不会再出现两处写法不一致。
@@ -113,6 +114,15 @@ python3 tools/build.py --check    # README 与 data/ 一致？（不需要任何
 ```
 
 CI 只跑这一条。`tools/plot.py` 依赖 matplotlib，**故意不进 CI**——数据变了由人手工重画。
+
+两张图都是手工重画的，改完数据记得各跑一次：
+
+```bash
+python3 tools/plot_overview.py    # → images/overview.png（Overview 章节）
+python3 tools/plot.py             # → images/efficiency-scatter.png（效果总览）
+```
+
+`build.py` 只吐这两张图的 `<img>` 引用，所以构建链保持零依赖。但反过来说，**没有任何东西会提醒你图过期了**：`overview.png` 连哈希记录都没有（`figure_source_sha256` 只管效果图，而且那也只是记录、没有比对）。改了 `taxonomy.json` 的分支名或 `entries.jsonl` 的计数，图里的数字不会自己变。
 
 ## 还没做好的部分
 

@@ -35,8 +35,10 @@ from lib.slug import slugify  # noqa: E402
 
 DATA = ROOT / "data"
 FIGURE = "images/efficiency-scatter.png"
+OVERVIEW_FIGURE = "images/overview.png"
 RULE = "---"
 
+OVERVIEW_HEADING = "Overview"
 EFFECT_HEADING = "What Agents Have Achieved So Far"
 
 # How each `derivation` value turns a `metric_raw` cell into the number on the
@@ -275,9 +277,27 @@ def render_taxonomy(tax: dict) -> str:
     return TAXONOMY_LEAD.format(level_rows=rows)
 
 
+def render_overview() -> str:
+    """The figure that comes first, above the Taxonomy section.
+
+    The image is drawn by tools/plot_overview.py, which needs matplotlib and is
+    therefore not part of this build. Only the reference is generated here, so
+    `--check` still proves the README matches the data without proving anything
+    about the PNG.
+    """
+    return f"""## {OVERVIEW_HEADING}
+
+![The four dimensions of this list]({OVERVIEW_FIGURE})
+
+The list organizes around four dimensions, and they are not all the same kind of thing. **How it was published** and **Which system it targets** partition the works — every one appears exactly once in each. **What the agent does** and **Research level** are multi-label, so an entry can carry several, and those two rows do not add up to the entry count.
+
+Bar lengths are scaled within each branch; the count on each row is the actual number."""
+
+
 def render_toc(tax: dict) -> str:
     lines = ["## Contents", ""]
-    lines.append(f"- [{EFFECT_HEADING}](#{slugify(EFFECT_HEADING)})")
+    for heading in (OVERVIEW_HEADING, EFFECT_HEADING):
+        lines.append(f"- [{heading}](#{slugify(heading)})")
     for key in ("I", "II", "III"):
         title = tax["parts"][key]["title"]
         lines.append(f"- [{title}](#{slugify(title)})")
@@ -362,6 +382,7 @@ def build(tax: dict, entries: list[dict], results: list[dict]) -> str:
     blocks: list[str] = []
 
     blocks.append(render_header(entries))
+    blocks.append(render_overview())
     blocks.append(render_taxonomy(tax))
     blocks.append(RULE)
     blocks.append(render_toc(tax))

@@ -8,6 +8,14 @@
 
 > **This file is generated.** Edit [`data/entries.jsonl`](data/entries.jsonl) and run `python3 tools/build.py --write`; CI rejects a README that disagrees with the data.
 
+## Overview
+
+![The four dimensions of this list](images/overview.png)
+
+The list organizes around four dimensions, and they are not all the same kind of thing. **How it was published** and **Which system it targets** partition the works — every one appears exactly once in each. **What the agent does** and **Research level** are multi-label, so an entry can carry several, and those two rows do not add up to the entry count.
+
+Bar lengths are scaled within each branch; the count on each row is the actual number.
+
 ## Taxonomy
 
 Every entry carries a **research level**, which distinguishes *what is being measured or optimized*:
@@ -33,6 +41,7 @@ Cross-view entries appear once per view but carry a single stable `id`, so the s
 
 ## Contents
 
+- [Overview](#overview)
 - [What Agents Have Achieved So Far](#what-agents-have-achieved-so-far)
 - [Part I: Agent Methods](#part-i-agent-methods)
 - [Part II: System Domains](#part-ii-system-domains)
