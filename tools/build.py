@@ -36,24 +36,23 @@ DATA = ROOT / "data"
 FIGURE = "images/efficiency-scatter.png"
 RULE = "---"
 
-EFFECT_HEADING = "效果总览：Agent for AI System 现在做到哪了"
+EFFECT_HEADING = "What Agents Have Achieved So Far"
 
 # How each `derivation` value turns a `metric_raw` cell into the number on the
-# y axis. The README lists only the values actually present in the data, with
-# their counts — an earlier draft of this prose documented a `pct` branch that
-# no row used while leaving `none` and `unparsed`, which 7 rows do use,
-# undescribed. Anything missing here is a hard failure rather than a silently
-# thinner sentence.
+# y axis. The README does not print this breakdown — it is a table of how the
+# data is filed, not a sentence a reader of the list needs. The registry stays
+# so that a value nobody has described is a hard failure rather than a number
+# that quietly reaches the figure with no stated provenance.
 DERIVATION_NOTES = {
-    "single": "单元格就是一个倍数",
-    "geomean": "单元格给出多个倍数，取几何平均，例如 `3.2× / 2.1×`",
-    "pct": "单元格是百分比增幅，按 `1 + p%` 换算",
-    "none": "单元格没有速度指标，只给了正确性或行为描述，不提数",
-    "unparsed": "单元格有数字，但形态不是可解析的倍数，不提数",
+    "single": "the cell is one speedup",
+    "geomean": "the cell gave several speedups; their geometric mean is used",
+    "pct": "the cell is a percentage gain, converted as 1 + p%",
+    "none": "the cell carries no speed figure, only a correctness or behavior claim",
+    "unparsed": "the cell has digits in a shape that is not a parseable multiple",
 }
 
 
-def render_derivations(results: list[dict]) -> str:
+def check_derivations(results: list[dict]) -> None:
     counts: dict[str, int] = {}
     for r in results:
         key = str(r.get("derivation") or "")
@@ -61,14 +60,10 @@ def render_derivations(results: list[dict]) -> str:
     missing = sorted(k for k in counts if k not in DERIVATION_NOTES)
     if missing:
         raise SystemExit(
-            "data/results.jsonl 里出现了 build.py 没记录过的 derivation 值："
-            f"{missing}。请在 DERIVATION_NOTES 里补上说明，否则 README 的口径说明会漏掉它。"
+            "data/results.jsonl has `derivation` values build.py does not describe: "
+            f"{missing}. Add them to DERIVATION_NOTES — otherwise a number reaches "
+            "the figure with no stated provenance."
         )
-    parts = [
-        f"`{k}` {counts[k]} 条（{DERIVATION_NOTES[k]}）"
-        for k in sorted(counts, key=lambda k: (-counts[k], k))
-    ]
-    return "；".join(parts)
 
 
 # --- loading ---------------------------------------------------------------
@@ -268,12 +263,14 @@ def render_effect_section(tax: dict, entries: list[dict], results: list[dict]) -
     """
     vocabulary = tax["vocabularies"]["facets"]
     plotted, _dropped = pointslib.collect_points(results, entries, vocabulary)
+    check_derivations(results)
     excluded = [r for r in results if r.get("selection") == "excluded"]
     candidates = len(results) - len(excluded)
     if not plotted:
         return (
             f"## {EFFECT_HEADING}\n\n"
-            "尚无测量数据。填入 `data/results.jsonl` 后重跑 `tools/build.py --write`。"
+            "No measurements yet. Fill in `data/results.jsonl` and run "
+            "`python3 tools/build.py --write`."
         )
 
     counts: dict[str, int] = {}
@@ -287,28 +284,23 @@ def render_effect_section(tax: dict, entries: list[dict], results: list[dict]) -
     gray = pointslib.gray_breakdown(plotted)
     gray_n, gray_pr = gray["gray"], gray["pr"]
     gray_else, gray_draft = gray["elsewhere"], gray["draft"]
-    untraceable = sum(1 for p in plotted if p["linked"] == "none")
-    unknown_clause = f"，{unknown} 个 baseline 身份待定" if unknown else ""
-    derivations = render_derivations(results)
+    unknown_clause = f", and {unknown} whose baseline could not be classified" if unknown else ""
 
     return f"""## {EFFECT_HEADING}
 
-![Agent 在各类系统优化任务上相对 human SOTA 的加速比]({FIGURE})
+![Speedups reported by agents on systems tasks, relative to human SOTA]({FIGURE})
 
-**这张图在说什么。** 横轴是作用的范围（{' → '.join(code(s) for s in scopes)}），纵轴是相对 **human SOTA** 的归一化加速比（对数刻度），`1.0×` 虚线即 human SOTA——**点落在线上方才算真的赢过人类最优实现**。
+**How to read this figure.** The horizontal axis is the **scope** a method works at, narrowest first: {' → '.join(code(s) for s in scopes)}. The vertical axis is **speedup relative to human SOTA**, on a log scale — and the dashed line at `1.0×` *is* human SOTA. **A point above the line beat the best human-written implementation it was compared against; a point below it did not.**
 
-**口径说明**（读图前请先读这段）：
+The figure holds **{len(plotted)} points** — {humans} measured against a human SOTA baseline and {nonsota} against a weaker, non-human one{unknown_clause}. They come from the {candidates} measurements the team has collected so far.
 
-- 数据来自团队汇总表的测量列，已迁入 [`data/results.jsonl`](data/results.jsonl)。原值一律保留在 `metric_raw` 字段，未做四舍五入，也未做择优替换。
-- 纵轴数值由 `metric_raw` 派生，派生方式记在每条测量的 `derivation` 字段。{len(results)} 次测量里：{derivations}。
-- **baseline 是否算 human SOTA 由规则判定，依据逐条写在 `baseline_reason` 字段。** 核心规则：对照是生产项目当前的 `main`/`release` 分支，或明示为官方实现、专家手调、cuBLAS / vLLM / TensorRT-LLM 等成熟工程实现者，算 human SOTA；对照是 `torch.compile`、PyTorch eager / reference、编译器默认配置或单一前沿模型者，不算。**「human SOTA」在这里指「目前被公认的人类工程基线」，不是「人类历史最好成绩」。**
-- 同一工作多次测量**不取最大值**：全部保留，每个作用范围（同一个 scope）里至多一条标 `selected` 参与出图，其余标 `superseded` 留档可查，选中理由写在 `selection_reason`。同一个工作在两个 scope 上各有一条 `selected` 是正常的——那是两组不同的实验。
-- 非 human SOTA 的 baseline 点位画成半透明，**但仍与其余点共用同一根纵轴**——半透明表示「这个倍数不是相对人类最优实现的倍数」，不表示数据不可靠。
-- **颜色是该条目在 Part I 的 facet 标签**（沿 `entry_id` 追到目录条目取得）。{gray_n} 个点画成灰色，表示这套 facet 词表盖不到它：{gray_pr} 个来自 Agent-Landed PRs 小节，{gray_else} 个所属条目只列在 Part II/III（目录给它们的是 `goals`/`measures`，不是 `facets`），{gray_draft} 个所对应的条目还没并入目录。灰色是「缺分类」，不是「缺数据」。
-- 共 {len(plotted)} 个点（{humans} 个对照 human SOTA，{nonsota} 个对照非 SOTA{unknown_clause}），由 {candidates} 次测量中选出。其中 {len(plotted) - untraceable} 个能经 `entry_id` 追到下面 Part I / II / III 里的条目，另外 {untraceable} 个对应的条目还没并入目录。
-- 另有 {len(excluded)} 次测量标 `selection: excluded`，**口径上不属于这张图**（例如工作是通用 agent、不对应系统优化任务），排除理由逐条写在 `selection_reason`。这类测量不画点，但条目本身仍留在下面的表格里。
+**These are the authors' own numbers, not a benchmark.** Every value is the one the work's authors reported, on their own hardware, at their own shapes, against a baseline of their own choosing. This is a collection of published claims, not a reproduction. Two points far apart vertically may not be measuring the same thing at all — read the figure for order of magnitude, not for a ranking.
 
-**这张图不是什么。** 它是各家**自报最优值**的汇总，不是独立复现的横向评测：不同工作的硬件、shape、batch、度量口径各不相同，跨点比较只能看量级，不能看排名。"""
+- **Faded points are not read the same way as solid ones.** A faded point was measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's default settings, a single frontier model. The speedup is real, but it is a speedup over a weak default; those points share the axis so that they stay visible, not so that they can be ranked against the solid ones.
+- **Color is the work's topic**, taken from its Part I tags. {gray_n} of the points are gray because those works do not carry the tags the colors are drawn from: {gray_pr} are agent-landed pull requests, {gray_else} are filed only under Part II or III, and {gray_draft} are not in the catalog below yet. Gray means *not yet categorized*, not *not measured*.
+- **A work can appear more than once.** A method that reported results at two scopes — a single kernel *and* a whole model — is plotted at both, because those are two different experiments. Where one cell gave several speedups for the same experiment, the point shows their geometric mean.
+- **No point is the best of several.** Where the same comparison was reported more than once, the figure keeps the measurement made against the stronger baseline. A number is never swapped for a larger one.
+- **One measurement is deliberately absent**, as out of scope: the work is a general agent rather than a systems optimization. Its entry still appears in the tables below."""
 
 
 # --- document --------------------------------------------------------------
@@ -327,13 +319,13 @@ def _render_talks(entry: dict) -> str:
         return ""
     lines = [
         "<details>",
-        f"<summary><b>{esc(entry['title'])}</b> — {len(talks)} 个报告</summary>",
+        f"<summary><b>{esc(entry['title'])}</b> — {len(talks)} {'talk' if len(talks) == 1 else 'talks'}</summary>",
         "",
     ]
     for t in talks:
         speakers = t.get("speakers") or []
         suffix = f" — {'; '.join(esc(s) for s in speakers)}" if speakers else ""
-        lines.append(f"- {esc(t['title'])}{suffix}（{render_links(t.get('links') or [])}）")
+        lines.append(f"- {esc(t['title'])}{suffix} ({render_links(t.get('links') or [])})")
     lines += ["", "</details>"]
     return "\n".join(lines)
 

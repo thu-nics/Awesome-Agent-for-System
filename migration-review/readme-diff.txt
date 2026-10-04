@@ -1,5 +1,5 @@
 --- /tmp/old.md	2026-10-04 21:44:01
-+++ README.md	2026-10-04 21:45:21
++++ README.md	2026-10-04 22:01:34
 @@ -1,11 +1,12 @@
  # Awesome-Agent-for-System
  
@@ -15,7 +15,7 @@
  ## Taxonomy
  
  Every entry carries a **research level**, which distinguishes *what is being measured or optimized*:
-@@ -14,275 +15,239 @@
+@@ -14,275 +15,236 @@
  |---|---|---|
  | `L1` | General Agent Capability | Agents optimized for general tasks |
  | `L2` | System-Specialized Agent | Agents optimized for systems tasks |
@@ -41,31 +41,28 @@
 +
  ## Contents
  
-+- [效果总览：Agent for AI System 现在做到哪了](#效果总览agent-for-ai-system-现在做到哪了)
++- [What Agents Have Achieved So Far](#what-agents-have-achieved-so-far)
  - [Part I: Agent Methods](#part-i-agent-methods)
  - [Part II: System Domains](#part-ii-system-domains)
  - [Part III: Benchmarks](#part-iii-benchmarks)
  
  ---
  
-+## 效果总览：Agent for AI System 现在做到哪了
++## What Agents Have Achieved So Far
 +
-+![Agent 在各类系统优化任务上相对 human SOTA 的加速比](images/efficiency-scatter.png)
++![Speedups reported by agents on systems tasks, relative to human SOTA](images/efficiency-scatter.png)
 +
-+**这张图在说什么。** 横轴是作用的范围（`Single Kernel` → `Multi Kernel` → `Single Instance` → `Multi-Instance / Distributed`），纵轴是相对 **human SOTA** 的归一化加速比（对数刻度），`1.0×` 虚线即 human SOTA——**点落在线上方才算真的赢过人类最优实现**。
++**How to read this figure.** The horizontal axis is the **scope** a method works at, narrowest first: `Single Kernel` → `Multi Kernel` → `Single Instance` → `Multi-Instance / Distributed`. The vertical axis is **speedup relative to human SOTA**, on a log scale — and the dashed line at `1.0×` *is* human SOTA. **A point above the line beat the best human-written implementation it was compared against; a point below it did not.**
 +
-+**口径说明**（读图前请先读这段）：
++The figure holds **48 points** — 32 measured against a human SOTA baseline and 16 against a weaker, non-human one. They come from the 69 measurements the team has collected so far.
 +
-+- 数据来自团队汇总表的测量列，已迁入 [`data/results.jsonl`](data/results.jsonl)。原值一律保留在 `metric_raw` 字段，未做四舍五入，也未做择优替换。
-+- 纵轴数值由 `metric_raw` 派生，派生方式记在每条测量的 `derivation` 字段。70 次测量里：`single` 45 条（单元格就是一个倍数）；`geomean` 18 条（单元格给出多个倍数，取几何平均，例如 `3.2× / 2.1×`）；`none` 6 条（单元格没有速度指标，只给了正确性或行为描述，不提数）；`unparsed` 1 条（单元格有数字，但形态不是可解析的倍数，不提数）。
-+- **baseline 是否算 human SOTA 由规则判定，依据逐条写在 `baseline_reason` 字段。** 核心规则：对照是生产项目当前的 `main`/`release` 分支，或明示为官方实现、专家手调、cuBLAS / vLLM / TensorRT-LLM 等成熟工程实现者，算 human SOTA；对照是 `torch.compile`、PyTorch eager / reference、编译器默认配置或单一前沿模型者，不算。**「human SOTA」在这里指「目前被公认的人类工程基线」，不是「人类历史最好成绩」。**
-+- 同一工作多次测量**不取最大值**：全部保留，每个作用范围（同一个 scope）里至多一条标 `selected` 参与出图，其余标 `superseded` 留档可查，选中理由写在 `selection_reason`。同一个工作在两个 scope 上各有一条 `selected` 是正常的——那是两组不同的实验。
-+- 非 human SOTA 的 baseline 点位画成半透明，**但仍与其余点共用同一根纵轴**——半透明表示「这个倍数不是相对人类最优实现的倍数」，不表示数据不可靠。
-+- **颜色是该条目在 Part I 的 facet 标签**（沿 `entry_id` 追到目录条目取得）。24 个点画成灰色，表示这套 facet 词表盖不到它：10 个来自 Agent-Landed PRs 小节，7 个所属条目只列在 Part II/III（目录给它们的是 `goals`/`measures`，不是 `facets`），7 个所对应的条目还没并入目录。灰色是「缺分类」，不是「缺数据」。
-+- 共 48 个点（32 个对照 human SOTA，16 个对照非 SOTA），由 69 次测量中选出。其中 41 个能经 `entry_id` 追到下面 Part I / II / III 里的条目，另外 7 个对应的条目还没并入目录。
-+- 另有 1 次测量标 `selection: excluded`，**口径上不属于这张图**（例如工作是通用 agent、不对应系统优化任务），排除理由逐条写在 `selection_reason`。这类测量不画点，但条目本身仍留在下面的表格里。
++**These are the authors' own numbers, not a benchmark.** Every value is the one the work's authors reported, on their own hardware, at their own shapes, against a baseline of their own choosing. This is a collection of published claims, not a reproduction. Two points far apart vertically may not be measuring the same thing at all — read the figure for order of magnitude, not for a ranking.
 +
-+**这张图不是什么。** 它是各家**自报最优值**的汇总，不是独立复现的横向评测：不同工作的硬件、shape、batch、度量口径各不相同，跨点比较只能看量级，不能看排名。
++- **Faded points are not read the same way as solid ones.** A faded point was measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's default settings, a single frontier model. The speedup is real, but it is a speedup over a weak default; those points share the axis so that they stay visible, not so that they can be ranked against the solid ones.
++- **Color is the work's topic**, taken from its Part I tags. 24 of the points are gray because those works do not carry the tags the colors are drawn from: 10 are agent-landed pull requests, 7 are filed only under Part II or III, and 7 are not in the catalog below yet. Gray means *not yet categorized*, not *not measured*.
++- **A work can appear more than once.** A method that reported results at two scopes — a single kernel *and* a whole model — is plotted at both, because those are two different experiments. Where one cell gave several speedups for the same experiment, the point shows their geometric mean.
++- **No point is the best of several.** Where the same comparison was reported more than once, the figure keeps the measurement made against the stronger baseline. A number is never swapped for a larger one.
++- **One measurement is deliberately absent**, as out of scope: the work is a general agent rather than a systems optimization. Its entry still appears in the tables below.
 +
 +---
 +
@@ -449,7 +446,7 @@
  ## Part II: System Domains
  
  *What is optimized: a concrete system — kernels, compilers, OS, databases, networks, clusters, chips — with an agent in the loop.*
-@@ -308,63 +273,57 @@
+@@ -308,63 +270,57 @@
  | 2026 | fix: update inference stack versions and enable Grove for dynamo workloads | NVIDIA AI Cluster Runtime | NVIDIA | `L2` | — |
  | 2026 | [Remove O(DP-world-size) overhead from distributed optimizer init and dp_zero checkpoint paths](https://github.com/NVIDIA/megatron-lm/pull/5255) | Megatron-LM | NVIDIA | `L2` | — |
  | 2026 | [Restore mp_start_method config and add mp_forkserver_preload config](https://github.com/apache/airflow/pull/68875) | Apache Airflow | apache | `L2` | `Runtime Efficiency` |
@@ -526,7 +523,7 @@
  | 2025 | Adaptive Self-improvement Agentic System for ML Library Development | ICLR 2025 DL4C | — | `L1` `L2` | `Runtime Efficiency` | [paper](https://arxiv.org/abs/2502.02534) · [blog](https://iclr.cc/virtual/2025/workshop/23976) |
  | 2025 | Astra: A Multi-Agent System for GPU Kernel Performance Optimization | NeurIPS | Anjiang Wei et al. | `L2` | `Runtime Efficiency` | [blog](https://neurips.cc/virtual/2025/131699) |
  | 2025 | Autocomp: LLM-Driven Code Optimization for Tensor Accelerators | NeurIPS 2025 ML for Systems | UC Berkeley | `L2` | `Runtime Efficiency` | [paper](https://openreview.net/forum?id=9AkW2jw3HA) · [blog](https://neurips.cc/virtual/2025/129120) |
-@@ -373,57 +332,62 @@
+@@ -373,57 +329,62 @@
  | 2025 | Hot Chips 2025 Tutorial 2: AI Kernel Programming | Hot Chips 2025 | Hot Chips | `L2` | `Runtime Efficiency` | [blog](https://hc2025.hotchips.org/program/) |
  | 2025 | How to Build Agents to Generate Kernels for Faster LLMs (and Other Models!) | NeurIPS | Sina Rafati; Hao Li; Efthimios T. Gianitsos; Sharon Zhou | `L2` | `Runtime Efficiency` | [blog](https://neurips.cc/virtual/2025/128792) |
  | 2025 | KernelBand: Steering LLM-based Kernel Optimization via Hardware-Aware Multi-Armed Bandits | ICML | HKUST SFU UT Dallas | `L2` | `Runtime Efficiency` | [paper](https://openreview.net/forum?id=d8e2jBfMpE) · [code](https://github.com/TongmingLAIC/KernelBand) |
@@ -549,15 +546,15 @@
 +| 2025 | SwizzlePerf: Hardware-Aware LLMs for GPU Kernel Performance Optimization | NeurIPS (also NeurIPS 2025 ML for Systems) | Arya Tschand; Kesavan Ramakrishnan; Muhammad Awad; Ryan Swann; Jeffrey Ma; Keith Lowery; Ganesh Dasika; Vijay Janapa Reddi | `L2` | `Runtime Efficiency` | [paper](https://openreview.net/forum?id=a5aJi9OAr0) · [blog](https://neurips.cc/virtual/2025/129101) · [paper](https://arxiv.org/pdf/2508.20258) |
  | 2025 | Unlocking Performance: Harnessing LLMs To Streamline GPU Kernel Development in PyTorch | PyTorch Conference 2025 | Sahan Paliskara — Meta/PyTorch | `L2` | `Runtime Efficiency` `Engineering Efficiency` | [blog](https://pytorchconference.sched.com/list/descriptions) |
  | 2024 | WarpDrive: An Agentic Workflow for Ninja GPU Transformations | NeurIPS | Sana Damani; Siva Kumar Sastry Hari; Mark Stephenson; Christos Kozyrakis | `L2` | `Runtime Efficiency` | [blog](https://neurips.cc/virtual/2024/workshop/84699) |
-+
-+<details>
-+<summary><b>MindSpore AKG Meetup: intelligent operator generation and multi-agent optimization</b> — 4 个报告</summary>
-+
-+- CANN 社区及 CANNBot 介绍（[blog](https://www.mindspore.cn/news/zh/2026-4-30)）
-+- MindSpore AKG Meetup: intelligent operator generation and multi-agent optimization（[blog](https://www.mindspore.cn/news/zh/2026-4-30)）
-+- 基于 Agent 的算子自动生成简介与 AKG Agent（[blog](https://www.mindspore.cn/news/zh/2026-4-30)）
-+- 基于多智能体协同优化的高性能算子自动生成系统（[blog](https://www.mindspore.cn/news/zh/2026-4-30)）
  
++<details>
++<summary><b>MindSpore AKG Meetup: intelligent operator generation and multi-agent optimization</b> — 4 talks</summary>
++
++- CANN 社区及 CANNBot 介绍 ([blog](https://www.mindspore.cn/news/zh/2026-4-30))
++- MindSpore AKG Meetup: intelligent operator generation and multi-agent optimization ([blog](https://www.mindspore.cn/news/zh/2026-4-30))
++- 基于 Agent 的算子自动生成简介与 AKG Agent ([blog](https://www.mindspore.cn/news/zh/2026-4-30))
++- 基于多智能体协同优化的高性能算子自动生成系统 ([blog](https://www.mindspore.cn/news/zh/2026-4-30))
++
 +</details>
 +
  ### Compiler & Program Optimization
@@ -620,7 +617,7 @@
  
  ### OS & Runtime
  
-@@ -431,34 +395,39 @@
+@@ -431,34 +392,39 @@
  
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
@@ -665,18 +662,18 @@
 +| 2024 | KGent: Kernel Extensions Large Language Model Agent | HotNets (also SIGCOMM 2024 eBPF Workshop) | Yusheng Zheng et al. | `L2` `L3` | `Engineering Efficiency` `Correctness & Reliability` | [paper](https://doi.org/10.1145/3672197.3673434) · [blog](https://dblp.org/db/conf/ebpf/ebpf2024.html) · [code](https://github.com/eunomia-bpf/KEN) |
  
 +<details>
-+<summary><b>KADC 2026</b> — 3 个报告</summary>
++<summary><b>KADC 2026</b> — 3 talks</summary>
 +
-+- AI时代，银河麒麟服务器操作系统的探索实践（[blog](https://www.openeuler.org/zh/news/20260525-KADC%202026/20260526-KADC%202026.html)）
-+- AKG 图算融合组件，使能昇腾大模型图模式加速（[blog](https://www.mindspore.cn/news/zh/2026-5-26)）
-+- 根技术探索，引领科技前沿——Agentic AI负载下智能底座重塑（[blog](https://www.openeuler.org/zh/news/20260525-KADC%202026/20260526-KADC%202026.html)）
++- AI时代，银河麒麟服务器操作系统的探索实践 ([blog](https://www.openeuler.org/zh/news/20260525-KADC%202026/20260526-KADC%202026.html))
++- AKG 图算融合组件，使能昇腾大模型图模式加速 ([blog](https://www.mindspore.cn/news/zh/2026-5-26))
++- 根技术探索，引领科技前沿——Agentic AI负载下智能底座重塑 ([blog](https://www.openeuler.org/zh/news/20260525-KADC%202026/20260526-KADC%202026.html))
 +
 +</details>
 +
  ### Database & Data Systems
  
  *Databases, data warehouses, graph/data systems*
-@@ -469,7 +438,7 @@
+@@ -469,7 +435,7 @@
  | 2026 | Bespoke OLAP | Tech Report | UCB Sky | `L2` `L4` | `Runtime Efficiency` | [blog](https://ucbskyadrs.github.io/blog/bespoke-olap/) |
  | 2026 | LLM + Database Tuning Advisor | arXiv | Microsoft | `L2` | `Runtime Efficiency` | [paper](https://arxiv.org/html/2603.09181v1) |
  | 2026 | Workshop on Systems for Data-centric Agents with Human-in-the-loop (DASHSys) | VLDB | — | `L3` | `Agent-Friendliness` | [blog](https://vldb.org/2026/workshops.html) · [code](https://dashsys-workshop-vldb.github.io/) |
@@ -685,7 +682,7 @@
  | 2025 | A Survey of LLM × DATA | arXiv | AI | `L2` `L3` | `Engineering Efficiency` `Runtime Efficiency` | [paper](https://arxiv.org/abs/2505.18458) |
  | 2025 | LLM/Agent-as-Data-Analyst: A Survey | arXiv | + / / MIT CSAIL / AI Lab | `L2` `L3` | `Engineering Efficiency` | [paper](https://arxiv.org/abs/2509.23988) |
  | 2025 | Toward Real-World Table Agents: Capabilities, Workflows, and Design Principles for LLM-based Table Intelligence | arXiv | — | `L2` `L3` | `Engineering Efficiency` `Correctness & Reliability` | [paper](https://arxiv.org/abs/2507.10281) |
-@@ -480,102 +449,124 @@
+@@ -480,102 +446,124 @@
  
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
@@ -720,26 +717,26 @@
  | 2024 | NetAssistant: Dialogue Based Network Diagnosis in Data Center Networks | NSDI | ByteDance | `L2` | `Engineering Efficiency` `Correctness & Reliability` | [paper](https://www.usenix.org/conference/nsdi24/presentation/wang-haopei) |
  
 +<details>
-+<summary><b>Cisco Live EMEA 2026</b> — 6 个报告</summary>
++<summary><b>Cisco Live EMEA 2026</b> — 6 talks</summary>
 +
-+- AI Client Insights: Unifying Cisco Catalyst Center and Meraki with Agentic AI（[paper](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/DEVNET-3481.pdf)）
-+- AI Your Way: Building AIOps Agents（[blog](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide)）
-+- Agentic AI Your Way: Build Your Network Automation MCP Servers（[blog](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide)）
-+- GenAI Your Way: Reimagine Network Troubleshooting（[paper](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/BRKOPS-3822.pdf)）
-+- Get Your Time Back: Using Agentic AI Ops in Your Network（[blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/BRKOPS-1437.pdf)）
-+- No-Code Network Automation: Instantly Respond to Network Events with Cisco Agentic Workflows（[blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/CISCOU-1368.pdf)）
++- AI Client Insights: Unifying Cisco Catalyst Center and Meraki with Agentic AI ([paper](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/DEVNET-3481.pdf))
++- AI Your Way: Building AIOps Agents ([blog](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide))
++- Agentic AI Your Way: Build Your Network Automation MCP Servers ([blog](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide))
++- GenAI Your Way: Reimagine Network Troubleshooting ([paper](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/BRKOPS-3822.pdf))
++- Get Your Time Back: Using Agentic AI Ops in Your Network ([blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/BRKOPS-1437.pdf))
++- No-Code Network Automation: Instantly Respond to Network Events with Cisco Agentic Workflows ([blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/CISCOU-1368.pdf))
 +
 +</details>
 +
 +<details>
-+<summary><b>First International Workshop on Agentic and Decentralized Coordination for Softwarized Networks</b> — 6 个报告</summary>
++<summary><b>First International Workshop on Agentic and Decentralized Coordination for Softwarized Networks</b> — 6 talks</summary>
 +
-+- A GenAI-Driven Multi-Agent Framework for Explainable Intent-Based Slice Recommendation（[blog](https://adecos-netsoft.com/)）
-+- Agentic AI for Networks: Architectures, Challenges, and Research Frontiers（[blog](https://adecos-netsoft.com/)）
-+- Edgent: Towards an Agentic AI Framework for eBPF-based Service Deployment and Orchestration at the Edge（[blog](https://adecos-netsoft.com/)）
-+- First International Workshop on Agentic and Decentralized Coordination for Softwarized Networks（[blog](https://adecos-netsoft.com/)）
-+- IntentNEF: LLM-Driven Natural Language Automation of 5G Network Exposure（[blog](https://adecos-netsoft.com/)）
-+- LLM-Assisted Design and Analytics of Next-Generation Optical Transport Networks（[blog](https://adecos-netsoft.com/)）
++- A GenAI-Driven Multi-Agent Framework for Explainable Intent-Based Slice Recommendation ([blog](https://adecos-netsoft.com/))
++- Agentic AI for Networks: Architectures, Challenges, and Research Frontiers ([blog](https://adecos-netsoft.com/))
++- Edgent: Towards an Agentic AI Framework for eBPF-based Service Deployment and Orchestration at the Edge ([blog](https://adecos-netsoft.com/))
++- First International Workshop on Agentic and Decentralized Coordination for Softwarized Networks ([blog](https://adecos-netsoft.com/))
++- IntentNEF: LLM-Driven Natural Language Automation of 5G Network Exposure ([blog](https://adecos-netsoft.com/))
++- LLM-Assisted Design and Analytics of Next-Generation Optical Transport Networks ([blog](https://adecos-netsoft.com/))
 +
 +</details>
 +
@@ -783,23 +780,23 @@
 +| 2024 | Navigating Generative AI Challenges and Harnessing Potential: Insights from NVIDIA's Enterprise Deployments | NVIDIA GTC 2024 | Rama Akkiraju — NVIDIA; Ashwin Jha | `L2` | `Engineering Efficiency` | [blog](https://www.nvidia.com/en-us/on-demand/session/gtc24-s61414/) |
  
 +<details>
-+<summary><b>7th Cloud Intelligence / AIOps Workshop</b> — 6 个报告</summary>
++<summary><b>7th Cloud Intelligence / AIOps Workshop</b> — 6 talks</summary>
 +
-+- 7th Cloud Intelligence / AIOps Workshop（[blog](https://cloudintelligenceworkshop.org/program.html)）
-+- Cloud and AIOps: A Match Made in Heaven（[blog](https://cloudintelligenceworkshop.org/program.html)）
-+- DAGR: Agentic RCA for Internet-Scale Services（[paper](https://cloudintelligenceworkshop.org/papers/aiops26-Sinha.pdf) · [blog](https://cloudintelligenceworkshop.org/program.html)）
-+- Putting the AI in AIOps: From Artificial Intelligence to Actionable Insights（[blog](https://cloudintelligenceworkshop.org/program.html)）
-+- The Future of Cloud Operations: Building Agent-Operable Infrastructure for Actionable AIOps（[blog](https://cloudintelligenceworkshop.org/program.html)）
-+- Towards AI-Centric Cloud Platforms: Infusing AI into Azure Management and Operations（[blog](https://cloudintelligenceworkshop.org/program.html)）
++- 7th Cloud Intelligence / AIOps Workshop ([blog](https://cloudintelligenceworkshop.org/program.html))
++- Cloud and AIOps: A Match Made in Heaven ([blog](https://cloudintelligenceworkshop.org/program.html))
++- DAGR: Agentic RCA for Internet-Scale Services ([paper](https://cloudintelligenceworkshop.org/papers/aiops26-Sinha.pdf) · [blog](https://cloudintelligenceworkshop.org/program.html))
++- Putting the AI in AIOps: From Artificial Intelligence to Actionable Insights ([blog](https://cloudintelligenceworkshop.org/program.html))
++- The Future of Cloud Operations: Building Agent-Operable Infrastructure for Actionable AIOps ([blog](https://cloudintelligenceworkshop.org/program.html))
++- Towards AI-Centric Cloud Platforms: Infusing AI into Azure Management and Operations ([blog](https://cloudintelligenceworkshop.org/program.html))
 +
 +</details>
 +
 +<details>
-+<summary><b>NVIDIA GTC 2025</b> — 3 个报告</summary>
++<summary><b>NVIDIA GTC 2025</b> — 3 talks</summary>
 +
-+- Agentic Cloud: Using Agents to Build Tomorrow’s Cloud（[blog](https://www.nvidia.com/en-us/on-demand/session/gtc25-exs74250/)）
-+- Automate 5G Network Configurations With NVIDIA AI LLM Agents and Kinetica Accelerated Database（[blog](https://www.nvidia.com/en-us/on-demand/session/gtc25-dlit72350/)）
-+- Multi-Modality and Multi-AI Agents for Hardware Design（[blog](https://www.nvidia.com/en-us/on-demand/session/gtc25-S72294/)）
++- Agentic Cloud: Using Agents to Build Tomorrow’s Cloud ([blog](https://www.nvidia.com/en-us/on-demand/session/gtc25-exs74250/))
++- Automate 5G Network Configurations With NVIDIA AI LLM Agents and Kinetica Accelerated Database ([blog](https://www.nvidia.com/en-us/on-demand/session/gtc25-dlit72350/))
++- Multi-Modality and Multi-AI Agents for Hardware Design ([blog](https://www.nvidia.com/en-us/on-demand/session/gtc25-S72294/))
 +
 +</details>
 +
@@ -856,7 +853,7 @@
  | 2025 | SkyRL | GitHub | UCB Sky | `L1` | `Task Effectiveness` | [code](https://github.com/NovaSky-AI/SkyRL) |
  | 2025 | The OpenHands Software Agent SDK: A Composable and Extensible Foundation for Production Agents | MLSys | OpenHands affiliation | `L3` | `Agent-Friendliness` `Correctness & Reliability` | [paper](https://arxiv.org/abs/2511.03690) · [blog](https://docs.openhands.dev/sdk) · [code](https://github.com/OpenHands/software-agent-sdk) |
  | 2024 | A Match Made in Silicon: The Co-Evolution of Systems and AI (NeurIPS 2024 Keynote) | NeurIPS | Lidong Zhou (Microsoft Research) | `L2` `L4` | `Runtime Efficiency` | [paper](https://www.microsoft.com/en-us/research/podcast/neurips-2024-the-co-evolution-of-ai-and-systems-with-lidong-zhou/) · [blog](https://neurips.cc/virtual/2024/invited-talk/101132) |
-@@ -587,27 +578,12 @@
+@@ -587,27 +575,12 @@
  
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
@@ -887,7 +884,7 @@
  | 2026 | Fail2Bench: Turning RTL Agent Failures into a Self-Curating Benchmark | ISCA 2026 Architecture 2.0 | — | `L2` `L3` | `Evaluation` | [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/) |
  | 2026 | From Vibe Coding to Silicon: Engineering Agentic Systems for Hardware Design | DAC | — | `L2` | `Engineering Efficiency` | [blog](https://63dac.conference-program.com/?post_type=page&p=16&id=TUT102&sess=sess193) |
  | 2026 | GREAT (gen-AI Red-Team Evaluation of Microelectronics Assurance and Trust) | DAC | — | `L2` | `Safety & Security` `Evaluation` | [blog](https://63dac.conference-program.com/?post_type=page&p=16&id=WKSHP104&sess=sess198) |
-@@ -615,20 +591,41 @@
+@@ -615,20 +588,41 @@
  | 2026 | ICLAD-DAC 2026 GenAI Chip Hackathon | DAC | ICLAD | `L2` `L3` | `Evaluation` | [blog](https://iclad.ai/hackathon) |
  | 2026 | Intelligent Chip Design with Agentic AI EDA | ASP-DAC | James Gu (Cadence) | `L2` | `Engineering Efficiency` | [blog](https://www.aspdac.com/aspdac2026/program/program-abstract.html) |
  | 2026 | Large Language Models for Secure Hardware Design: A Survey | arXiv | NYU Tandon | `L2` | `Safety & Security` `Engineering Efficiency` | [paper](https://arxiv.org/abs/2605.10807) |
@@ -907,35 +904,35 @@
  | 2024 | GREAT: Gen-AI Research in Electronic Design, Automation, and Test | DAC | — | `L2` | `Engineering Efficiency` `Correctness & Reliability` | [blog](https://61dac.conference-program.com/?post_type=page&p=11&id=WKSHP103&sess=sess209) |
  
 +<details>
-+<summary><b>ASPLOS 26 Arch 2 Workshop</b> — 6 个报告</summary>
++<summary><b>ASPLOS 26 Arch 2 Workshop</b> — 6 talks</summary>
 +
-+- A Multi-Agent-Assisted SoC Generation Methodology Leveraging Open-Source Hardware（[blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/)）
-+- AC Loop: An LLM-Based End-to-End Auto Calibration Framework（[blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/)）
-+- ArchAgent: Towards Agentic Architecture Discovery（[blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/)）
-+- Cloning the Unshareable: Agentic AI for Synthesizing Open, Production-Faithful Datacenter Benchmarks（[blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/)）
-+- EggMind: LLM-Driven Two-Dimensional Intelligence for Scalable Equality Saturation（[blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/)）
-+- LLM-Augmented FPGA Timing Closure: Toward Intelligent Static Timing Analysis Agents（[blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/)）
++- A Multi-Agent-Assisted SoC Generation Methodology Leveraging Open-Source Hardware ([blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/))
++- AC Loop: An LLM-Based End-to-End Auto Calibration Framework ([blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/))
++- ArchAgent: Towards Agentic Architecture Discovery ([blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/))
++- Cloning the Unshareable: Agentic AI for Synthesizing Open, Production-Faithful Datacenter Benchmarks ([blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/))
++- EggMind: LLM-Driven Two-Dimensional Intelligence for Scalable Equality Saturation ([blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/))
++- LLM-Augmented FPGA Timing Closure: Toward Intelligent Static Timing Analysis Agents ([blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/))
 +
 +</details>
 +
 +<details>
-+<summary><b>NVIDIA GTC 2026</b> — 8 个报告</summary>
++<summary><b>NVIDIA GTC 2026</b> — 8 talks</summary>
 +
-+- AI Coding for the GPU: Build a Coding Agent to Help GPU Developers Write Speed-of-Light Code（[blog](https://www.nvidia.com/en-us/on-demand/session/gtc26-s81831/)）
-+- Accelerating Industrial Engineering: From Product Design to Manufacturing in the AI Supercomputing Era（[blog](https://www.nvidia.com/en-us/on-demand/session/gtc26-s82017)）
-+- Advancing to AI's Next Frontier: Insights From Jeff Dean and Bill Dally（[blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s82167/)）
-+- Agentic AI Using Open Source Models: Finetuning, Deployment and Chip Design Case Studies（[blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s81702/)）
-+- Autonomous AI Factories: A Technical Preview of Agent-Native Production（[blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s81584/)）
-+- Learn How New AI Coding Agents and Tools Unlock GPU Performance for Everyone（[blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s81590/)）
-+- MLOps 201: Master Operational Excellence With Agentic AI（[blog](https://www.nvidia.com/en-us/on-demand/session/gtc26-s81657/)）
-+- Transforming Semiconductor Manufacturing with Agentic AI from Design and Engineering to Production（[blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s81834/)）
++- AI Coding for the GPU: Build a Coding Agent to Help GPU Developers Write Speed-of-Light Code ([blog](https://www.nvidia.com/en-us/on-demand/session/gtc26-s81831/))
++- Accelerating Industrial Engineering: From Product Design to Manufacturing in the AI Supercomputing Era ([blog](https://www.nvidia.com/en-us/on-demand/session/gtc26-s82017))
++- Advancing to AI's Next Frontier: Insights From Jeff Dean and Bill Dally ([blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s82167/))
++- Agentic AI Using Open Source Models: Finetuning, Deployment and Chip Design Case Studies ([blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s81702/))
++- Autonomous AI Factories: A Technical Preview of Agent-Native Production ([blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s81584/))
++- Learn How New AI Coding Agents and Tools Unlock GPU Performance for Everyone ([blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s81590/))
++- MLOps 201: Master Operational Excellence With Agentic AI ([blog](https://www.nvidia.com/en-us/on-demand/session/gtc26-s81657/))
++- Transforming Semiconductor Manufacturing with Agentic AI from Design and Engineering to Production ([blog](https://www.nvidia.com/gtc/session-catalog/sessions/gtc26-s81834/))
 +
 +</details>
 +
  ### HPC & Scientific Computing
  
  *HPC facilities, workflows, numerical computing*
-@@ -639,10 +636,10 @@
+@@ -639,10 +633,10 @@
  | 2026 | Academy Tutorial ISC 2026 (Building Scalable Agentic Systems for Science) | ISC | Alok Kamatar; Kyle Chard | `L2` `L3` | `Engineering Efficiency` | [blog](https://academy-agents.org/blog/2026-06-22-isc-tutorial.html) · [code](https://github.com/academy-agents/academy-tutorial) |
  | 2026 | AgenticAI4HPC'26: The First International Workshop on Agentic AI for HPC | SC | — | `L2` | `Runtime Efficiency` | [paper](https://sc26.supercomputing.org/program/workshops/) · [blog](https://sc26.supercomputing.org/2026/04/a-gold-standard-sc26-welcomes-50-workshops-to-chicago/) |
  | 2026 | HPC Coding Agent (MCP+OpenEvolve) | Blog | AMD (ROCm) | `L2` `L3` | `Runtime Efficiency` | [blog](https://rocm.blogs.amd.com/artificial-intelligence/hpc-agent-openevolve/README.html) |
@@ -949,7 +946,7 @@
  | 2025 | Frontiers in Generative AI for HPC Science and Engineering | SC | — | `L2` | `Runtime Efficiency` | [blog](https://sc25.conference-program.com/) |
  | 2025 | Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces | ICML | Anjiang Wei; Allen Nie; Thiago Teixeira; Rohan Yadav; Wonchan Lee; Ke Wang; Alex Aiken | `L2` `L3` | `Runtime Efficiency` | [paper](https://openreview.net/forum?id=DFplmbCyR4) · [blog](https://icml.cc/virtual/2025/49872) |
  | 2025 | Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces (DL4C @ NeurIPS 2025 occurrence) | NeurIPS 2025 DL4C | Anjiang Wei et al. | `L2` `L3` | `Runtime Efficiency` `Agent-Friendliness` | [paper](https://arxiv.org/abs/2410.15625) · [blog](https://dl4c.github.io/papers/) |
-@@ -657,7 +654,7 @@
+@@ -657,7 +651,7 @@
  | 2026 | 1st International Workshop on AI-Driven Cyber-Resilience for Autonomous Cyber-Physical Systems (AICR-ACS) | ACSOS 2026 | — | `L2` | `Safety & Security` | [blog](https://2026.acsos.org/track/acsos-2026-workshops) · [code](https://aicr-acs.github.io/) |
  | 2026 | A Survey of Agentic AI and Cybersecurity | arXiv | Tennessee Tech University + | `L2` | `Safety & Security` `Engineering Efficiency` | [paper](https://arxiv.org/abs/2601.05293) |
  | 2026 | A Survey of LLM-Driven Penetration Testing: Taxonomy, Co-Evolution, and Open Challenges | arXiv | — | `L2` | `Safety & Security` `Engineering Efficiency` | [paper](https://arxiv.org/abs/2607.02605) |
@@ -958,7 +955,7 @@
  
  ### General Software Engineering
  
-@@ -666,21 +663,21 @@
+@@ -666,21 +660,21 @@
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
  | 2026 | 5th Deep Learning for Code Workshop (DL4C) | ICML | DL4C Workshop | `L1` `L2` | `Engineering Efficiency` | [blog](https://icml.cc/virtual/2026/workshop/54074) · [code](https://dl4c.github.io/papers/) |
@@ -991,7 +988,7 @@
  
  ### Cross-Domain & General Systems
  
-@@ -689,24 +686,61 @@
+@@ -689,24 +683,61 @@
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
  | 2026 | Agent Native（让世界适应 Agent） | Blog | — | `L3` `L4` | `Agent-Friendliness` | [blog](https://zhuanlan.zhihu.com/p/2044384810550965030) |
@@ -1017,49 +1014,49 @@
  | 2024 | Machine Learning for Systems | NeurIPS | — | `L2` | `Runtime Efficiency` | [blog](https://neurips.cc/virtual/2024/workshop/84699) |
  
 +<details>
-+<summary><b>AI Systems Summer School 2026: Agentic AI for AI Infra</b> — 8 个报告</summary>
++<summary><b>AI Systems Summer School 2026: Agentic AI for AI Infra</b> — 8 talks</summary>
 +
-+- AI Systems Summer School 2026: Agentic AI for AI Infra（[blog](https://www.llm4eda.org/en/)）
-+- Agent-Driven Integrated Circuit Design and EDA Tool Development（[blog](https://www.llm4eda.org/en/)）
-+- Agentic AI for AMD FPGA Design Loop and Student Competition（[blog](https://www.llm4eda.org/en/)）
-+- Agentic4Chip: Automated Chip Design（[blog](https://www.llm4eda.org/en/)）
-+- Agentic4EDA: Intelligent Optimization for Logic Synthesis（[blog](https://www.llm4eda.org/en/)）
-+- Agentic4Infra: A Paradigm for AI Infrastructure（[blog](https://www.llm4eda.org/en/)）
-+- Agentic4Kernel: Key Techniques for High-Performance Operator Generation（[blog](https://www.llm4eda.org/en/)）
-+- Agentic4Verification: Formally Verifiable Agentic RTL Design（[blog](https://www.llm4eda.org/en/)）
-+
-+</details>
-+
-+<details>
-+<summary><b>Architecture 2.0: Workshop on Agentic AI for Computing Systems Design</b> — 11 个报告</summary>
-+
-+- AgenticDSE: A Multi-Agent Design Space Exploration Framework with Multi-Phase Bayesian Optimization for Chiplet Accelerators（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- Architecture & Systems in the Era of Agentic Co-Design（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- Architecture 2.0: Workshop on Agentic AI for Computing Systems Design（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- Argus: Agentic, Reference-Calibrated, Tree-Guided, System-Level Bottleneck Localization（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- CHIA: An Open-Source Framework for Principled, Agentic AI-Driven Hardware/Software Co-Design Research（[paper](https://chialoops.ai/) · [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- Compiler 2.0: Languages and Compilers in the Era of Machine Learning（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- Design Space Exploration in the Age of AI Architects（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- Dr. RTL: Autonomous Agentic RTL Optimization through Tool-Grounded Self-Improvement（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- From Skills to Tracelets: Dependency-Guided Transfer for LLM Kernel Agents（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- MAESTRO: A Multi-Agent EDA Orchestrator for Autonomous FPGA Design Closure（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
-+- Towards Agentic Offline Profiling for Speculative Load Micro-Op Fusion（[blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/)）
++- AI Systems Summer School 2026: Agentic AI for AI Infra ([blog](https://www.llm4eda.org/en/))
++- Agent-Driven Integrated Circuit Design and EDA Tool Development ([blog](https://www.llm4eda.org/en/))
++- Agentic AI for AMD FPGA Design Loop and Student Competition ([blog](https://www.llm4eda.org/en/))
++- Agentic4Chip: Automated Chip Design ([blog](https://www.llm4eda.org/en/))
++- Agentic4EDA: Intelligent Optimization for Logic Synthesis ([blog](https://www.llm4eda.org/en/))
++- Agentic4Infra: A Paradigm for AI Infrastructure ([blog](https://www.llm4eda.org/en/))
++- Agentic4Kernel: Key Techniques for High-Performance Operator Generation ([blog](https://www.llm4eda.org/en/))
++- Agentic4Verification: Formally Verifiable Agentic RTL Design ([blog](https://www.llm4eda.org/en/))
 +
 +</details>
 +
 +<details>
-+<summary><b>NeurIPS 2025 ML for Systems</b> — 3 个报告</summary>
++<summary><b>Architecture 2.0: Workshop on Agentic AI for Computing Systems Design</b> — 11 talks</summary>
 +
-+- Automated Multi-Agent Workflows for RTL Design（[blog](https://neurips.cc/virtual/2025/workshop/109537)）
-+- How AI is Disrupting Systems Research（[blog](https://neurips.cc/virtual/2025/workshop/109537)）
-+- Self-improving AI and the Future of Computing Systems（[blog](https://neurips.cc/virtual/2025/workshop/109537)）
++- AgenticDSE: A Multi-Agent Design Space Exploration Framework with Multi-Phase Bayesian Optimization for Chiplet Accelerators ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- Architecture & Systems in the Era of Agentic Co-Design ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- Architecture 2.0: Workshop on Agentic AI for Computing Systems Design ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- Argus: Agentic, Reference-Calibrated, Tree-Guided, System-Level Bottleneck Localization ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- CHIA: An Open-Source Framework for Principled, Agentic AI-Driven Hardware/Software Co-Design Research ([paper](https://chialoops.ai/) · [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- Compiler 2.0: Languages and Compilers in the Era of Machine Learning ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- Design Space Exploration in the Age of AI Architects ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- Dr. RTL: Autonomous Agentic RTL Optimization through Tool-Grounded Self-Improvement ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- From Skills to Tracelets: Dependency-Guided Transfer for LLM Kernel Agents ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- MAESTRO: A Multi-Agent EDA Orchestrator for Autonomous FPGA Design Closure ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++- Towards Agentic Offline Profiling for Speculative Load Micro-Op Fusion ([blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/))
++
++</details>
++
++<details>
++<summary><b>NeurIPS 2025 ML for Systems</b> — 3 talks</summary>
++
++- Automated Multi-Agent Workflows for RTL Design ([blog](https://neurips.cc/virtual/2025/workshop/109537))
++- How AI is Disrupting Systems Research ([blog](https://neurips.cc/virtual/2025/workshop/109537))
++- Self-improving AI and the Future of Computing Systems ([blog](https://neurips.cc/virtual/2025/workshop/109537))
 +
 +</details>
 +
  ---
  
  ## Part III: Benchmarks
-@@ -719,23 +753,21 @@
+@@ -719,23 +750,21 @@
  
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
@@ -1087,7 +1084,7 @@
  | 2025 | Towards Robust Agentic CUDA Kernel Benchmarking, Verification, and Optimization | arXiv | Sakana AI | `L2` | `Correctness` `Efficiency & Performance` `Code Generation` | [paper](https://arxiv.org/pdf/2509.14279) · [code](https://github.com/SakanaAI/robust-kbench) |
  | 2025 | TRITONBENCH: Benchmarking Large Language Model Capabilities for Generating Triton Operators | ACL | Tianjin University | `L2` | `Code Generation` `Correctness` | [paper](https://arxiv.org/pdf/2502.14752) · [code](https://github.com/thunlp/TritonBench) |
  
-@@ -767,7 +799,7 @@
+@@ -767,7 +796,7 @@
  |---|---|---|---|---|---|---|
  | 2026 | InferenceBench: A Benchmark for Open-Ended LLM Inference Optimization by AI Agents | arXiv | Tübingen AI Center | `L2` | `Efficiency & Performance` `End-to-End Tasks` | [paper](https://arxiv.org/pdf/2607.20468) · [blog](https://inferencebench.ai/) · [code](https://github.com/aisa-group/InferenceBench) |
  | 2026 | PithTrain: A Compact and Agent-Native MoE Training System | arXiv | CMU | `L4` | `Efficiency & Performance` `End-to-End Tasks` | [paper](https://arxiv.org/abs/2605.31463) · [blog](https://blog.mlc.ai/2026/06/01/pithtrain-compact-agent-native-moe-training-system) · [code](https://github.com/mlc-ai/ate-bench) |
@@ -1096,7 +1093,7 @@
  | 2025 | Optimizing PyTorch Inference with LLM-Based Multi-Agent Systems | MLSys | Northwestern University Lawrence Berkeley National Laboratory | `L2` | `Efficiency & Performance` | [paper](https://arxiv.org/abs/2511.16964) · [code](https://github.com/pike-project/pike) |
  
  ### Hardware & Chip Design
-@@ -821,7 +853,7 @@
+@@ -821,7 +850,7 @@
  
  ## Contributing
  
