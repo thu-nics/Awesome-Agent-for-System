@@ -227,11 +227,30 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) — in
 If you find this list useful, please consider giving it a ⭐."""
 
 
-def render_header(n_entries: int) -> str:
+def render_header(entries: list[dict]) -> str:
+    """The title and the two badges under it.
+
+    The list used to carry a "last updated" badge with a hand-written month in
+    it. A generated file cannot honestly have one: the build has no clock (that
+    would make every run produce a different file and `--check` could never
+    pass), and a hand-maintained date is one nobody remembers to bump. What the
+    data does know is which years the list covers, so that is what the badge
+    says — derived, so it moves on its own.
+    """
+    years = sorted({e["year"] for e in entries if e.get("year")})
+    # shields.io: a single `-` separates label from message, so a literal hyphen
+    # in the message has to be doubled.
+    if not years:
+        coverage = "—"
+    elif years[0] == years[-1]:
+        coverage = str(years[0])
+    else:
+        coverage = f"{years[0]}--{years[-1]}"
     return f"""# Awesome-Agent-for-System
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-![Entries](https://img.shields.io/badge/entries-{n_entries}-blue)
+![Entries](https://img.shields.io/badge/entries-{len(entries)}-blue)
+![Coverage](https://img.shields.io/badge/covers-{coverage}-green)
 
 > A curated list of papers, blogs, code and benchmarks on **LLM Agents for computer systems** — agents that optimize, generate, operate and evolve systems (kernels, compilers, OS, databases, networks, chips, LLM infra), and systems that are (re)designed to be agent-native.
 
@@ -329,7 +348,7 @@ def build(tax: dict, entries: list[dict], results: list[dict]) -> str:
     parts = tax["parts"]
     blocks: list[str] = []
 
-    blocks.append(render_header(len(entries)))
+    blocks.append(render_header(entries))
     blocks.append(render_taxonomy(tax))
     blocks.append(RULE)
     blocks.append(render_toc(tax))

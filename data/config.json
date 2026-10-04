@@ -1,6 +1,5 @@
 {
-  "_comment": "Venue normalization. Rules are ordered, first match wins; anything falling through to `default_venue_type` is reported by tools/migrate.py so nothing is silently mis-typed. `rank` is used only to break metadata conflicts: 1 = most formal (a peer-reviewed venue outranks a preprint), 9 = least.",
-  "generated_date": "2026-10-04",
+  "_comment": "Venue normalization. Rules are ordered, first match wins; anything falling through to `default_venue_type` is reported by tools/migrate.py so nothing is silently mis-typed. `rank` is used only to break metadata conflicts: 1 = most formal (a peer-reviewed venue outranks a preprint), 9 = least. There is deliberately no `generated_date` here: the README's coverage badge is derived from the years in entries.jsonl instead, and a hand-maintained date is one nobody remembers to bump.",
   "venue_type_rank": {
     "journal": 1,
     "conference": 1,
