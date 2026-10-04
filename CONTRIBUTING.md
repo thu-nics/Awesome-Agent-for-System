@@ -56,7 +56,7 @@ are the team that maintains the list.
 3. **加一行 JSONL。** 一行就是一个 JSON 对象，没有逗号收尾，`ensure_ascii` 关掉（中文原样写）。最少要有这些字段：
 
    ```json
-   {"id": "arxiv:2601.12345", "title": "…", "year": 2026, "venue": "ASPLOS", "venue_type": "conference",
+   {"id": "arxiv:2601.12345", "title": "…", "year": 2026, "date": "2026-01", "venue": "ASPLOS", "venue_type": "conference",
     "venue_occurrences": [], "institutions": ["…"], "authors": [], "org_raw": null,
     "levels": ["L2"], "part1": null, "part2": {"section": "Kernel & Operator Generation", "goals": ["Runtime Efficiency"], "kind": "work"},
     "part3": null, "pr": null, "links": [{"kind": "paper", "url": "https://arxiv.org/abs/2601.12345", "source": "arxiv"}],
@@ -64,6 +64,8 @@ are the team that maintains the list.
    ```
 
    - **视图归属 = 哪个块非空**：有 `part1` 就进 Part I，有 `part2` 就进 Part II，有 `part3` 就进 Part III，有 `pr` 就进「Agent-Landed PRs」。跨视图就同时填多个块，**但只写一行**。
+   - `date`：`YYYY-MM`，**只到月**，不知道就写 `null`。不要写日。汇总表那列虽然是 datetime，但 554 行里有 318 行落在当月 1 号——填表人只记得月份，日子是占位符；剩下的是 `2026年07月`、`2025.9`、`2026-05-22 to 2026-05-23` 这类根本不带日的文本。README 顶部的 `covers` 徽章由这个字段推出来（取最早和最新各一条），写日就是在编造精度。
+   - `year` 与 `date` 不必一致到月份：`year` 是该作品**由哪个视图显示**的年份，`date` 是它**第一次出现**的时间。跨年合并（同一作品去年是 arXiv、今年中了会）时前者取正式会议年、后者取最早那次。
    - `levels`：`L1`/`L2`/`L3`/`L4` 的子集，多层就写多层，例如 `["L2","L3"]`。
    - `links`：`kind` 只有 `paper`/`blog`/`code` 三种；`source` 是链接类型（`arxiv`/`doi`/`openreview`/`acl`/`usenix`/`github`/`primary`/`program`/`publisher`），`tools/lib/ids.py` 的 `link_source()` 按 URL 判，拿不准就照抄同类条目的写法。
    - `venue_occurrences`：同一个作品在别处也出现过（会议之外的 workshop、预印本）时填在这里，例如 `[{"venue": "ICLR 2025 DL4C", "venue_type": "workshop", "year": 2025}]`。README 的 Venue 列会渲染成 `ICLR (also ICLR 2025 DL4C)`。**不要为它再开第二行。**

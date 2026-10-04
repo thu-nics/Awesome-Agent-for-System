@@ -234,18 +234,31 @@ def render_header(entries: list[dict]) -> str:
     it. A generated file cannot honestly have one: the build has no clock (that
     would make every run produce a different file and `--check` could never
     pass), and a hand-maintained date is one nobody remembers to bump. What the
-    data does know is which years the list covers, so that is what the badge
-    says — derived, so it moves on its own.
+    data does know is the span the list covers, so that is what the badge says —
+    derived, so it moves on its own, and it moves because someone added a work,
+    not because a day passed.
+
+    The span is in months, and stops there on purpose. The source sheet's date
+    column is a real datetime, but a third of its rows fall on the 1st of a
+    month, i.e. the day is a placeholder typed by someone who only knew the
+    month; the rest of the column is not a date at all (`2026年07月`, `2025.9`,
+    ranges like `2026-05-22 to 2026-05-23`). `migrate.py` resolves all of these
+    to `YYYY-MM`. A day-precision badge would be inventing the digits.
+
+    The upper bound in particular is not "today". It is the latest *scheduled*
+    venue in the data, which can be a future date — the closing end of the span
+    means the list reaches that far, not that anything was measured by then.
     """
-    years = sorted({e["year"] for e in entries if e.get("year")})
-    # shields.io: a single `-` separates label from message, so a literal hyphen
-    # in the message has to be doubled.
-    if not years:
+    months = sorted({e["date"] for e in entries if e.get("date")})
+    # shields.io: `_` renders as a space and a single `-` separates the label
+    # from the message, so a literal hyphen in the message has to be doubled.
+    # `2022--10_to_2026--11` renders as "2022-10 to 2026-11".
+    if not months:
         coverage = "—"
-    elif years[0] == years[-1]:
-        coverage = str(years[0])
+    elif months[0] == months[-1]:
+        coverage = months[0].replace("-", "--")
     else:
-        coverage = f"{years[0]}--{years[-1]}"
+        coverage = months[0].replace("-", "--") + "_to_" + months[-1].replace("-", "--")
     return f"""# Awesome-Agent-for-System
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)

@@ -1,5 +1,5 @@
---- /tmp/old.md	2026-10-04 21:44:01
-+++ README.md	2026-10-04 22:15:44
+--- /tmp/orig-readme.md	2026-10-04 22:23:56
++++ README.md	2026-10-04 22:23:47
 @@ -1,11 +1,13 @@
  # Awesome-Agent-for-System
  
@@ -7,7 +7,7 @@
 -![Entries](https://img.shields.io/badge/entries-617-blue)
 -![Last updated](https://img.shields.io/badge/updated-2026--09-green)
 +![Entries](https://img.shields.io/badge/entries-319-blue)
-+![Coverage](https://img.shields.io/badge/covers-2022--2026-green)
++![Coverage](https://img.shields.io/badge/covers-2022--10_to_2026--11-green)
  
  > A curated list of papers, blogs, code and benchmarks on **LLM Agents for computer systems** — agents that optimize, generate, operate and evolve systems (kernels, compilers, OS, databases, networks, chips, LLM infra), and systems that are (re)designed to be agent-native.
  

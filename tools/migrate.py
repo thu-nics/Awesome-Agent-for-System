@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import datetime
 import difflib
 import json
 import re
@@ -75,7 +76,7 @@ class Record:
     """One README row, before merging."""
 
     __slots__ = (
-        "line", "part", "section", "is_pr", "title", "year", "venue", "org",
+        "line", "part", "section", "is_pr", "title", "year", "date", "venue", "org",
         "levels", "tags", "links", "pr_url", "repo", "contributors",
         "raw_class", "id",
     )
@@ -131,6 +132,27 @@ def load_readme_records(path: Path) -> list[Record]:
     return out
 
 
+def month_of(value) -> str | None:
+    """The `时间` cell as `YYYY-MM`, or None.
+
+    Day precision is deliberately thrown away. The column holds real datetimes,
+    but 318 of the 554 of them fall on the 1st of a month, i.e. whoever filled
+    the sheet knew the month and typed a placeholder day — a badge that printed
+    `2026-07-01` would be inventing a precision the source does not have. The
+    rest of the column is not even a date: `2026年07月`, `2025.9`, and ranges
+    like `2026-05-22 to 2026-05-23`, all of which resolve to a month.
+    """
+    if value is None:
+        return None
+    if isinstance(value, (datetime.datetime, datetime.date)):
+        return f"{value.year:04d}-{value.month:02d}"
+    m = re.search(r"(\d{4})\s*[-./年]\s*(\d{1,2})", str(value))
+    if not m:
+        return None
+    year, month = int(m.group(1)), int(m.group(2))
+    return f"{year:04d}-{month:02d}" if 1 <= month <= 12 else None
+
+
 def load_xlsx_total(path: Path) -> dict[str, dict]:
     """normalized title -> {contributors, raw_class} from the three 总表 sheets."""
     try:
@@ -156,6 +178,7 @@ def load_xlsx_total(path: Path) -> dict[str, dict]:
             return None
 
         i_title = col("标题")
+        i_time = col("时间")
         i_who = col("更新人")
         raw_cols = {
             k: col(k) for k in ("优化对象", "优化方法", "系统类型", "system类型", "优化目标")
@@ -171,7 +194,13 @@ def load_xlsx_total(path: Path) -> dict[str, dict]:
             key = ids.normalize_title(title)
             if not key:
                 continue
-            entry = joined.setdefault(key, {"contributors": [], "raw_class": {}})
+            entry = joined.setdefault(key, {"contributors": [], "raw_class": {}, "date": None})
+            # Earliest wins, matching how `year` is resolved for a merged group:
+            # a work listed in two sheets is one work, dated by first appearance.
+            if i_time is not None and i_time < len(row):
+                month = month_of(row[i_time])
+                if month and (entry["date"] is None or month < entry["date"]):
+                    entry["date"] = month
             if i_who is not None and i_who < len(row) and row[i_who]:
                 who = str(row[i_who]).strip()
                 if who and who not in entry["contributors"]:
@@ -191,6 +220,7 @@ def attach_xlsx(records: list[Record], joined: dict[str, dict]) -> int:
         if info:
             rec.contributors = info["contributors"]
             rec.raw_class = info["raw_class"]
+            rec.date = info.get("date")
             hit += 1
     return hit
 
@@ -311,6 +341,8 @@ def merge_group(group: list[Record]) -> tuple[dict, list[dict]]:
             })
     years = sorted({r.year for r in group if r.year})
     year = years[0] if years else None
+    dates = sorted({r.date for r in group if r.date})
+    date = dates[0] if dates else None
 
     if len(distinct) > 1:
         top_rank = min(c["rank"] for c in claims)
@@ -382,6 +414,7 @@ def merge_group(group: list[Record]) -> tuple[dict, list[dict]]:
         "id": group[0].id,
         "title": title,
         "year": year,
+        "date": date,
         "venue": primary["venue"] if primary else None,
         "venue_type": primary["type"] if primary else None,
         "venue_occurrences": venue_occurrences or [],
@@ -944,11 +977,13 @@ def rollup_workshops(entries: list[dict]) -> tuple[list[dict], list[dict]]:
                         key=lambda l: l["url"])
         )
         year = min((m["year"] for m in members if m["year"]), default=None)
+        date = min((m["date"] for m in members if m.get("date")), default=None)
         title = _row_title(venue, members, program)
         entry = {
             "id": f"workshop:{year or '0000'}-{ids.slug_title(title)}",
             "title": title,
             "year": year,
+            "date": date,
             "venue": venue,
             "venue_type": classify_venue(venue),
             "venue_occurrences": [],
@@ -1172,6 +1207,7 @@ def draft_missing_entries(results: list[dict], entries: list[dict]) -> list[dict
             "id": ids.mint_id(title, year, links),
             "title": title,
             "year": year,
+            "date": None,
             "venue": venue,
             "venue_type": classify_venue(venue),
             "venue_occurrences": [],
