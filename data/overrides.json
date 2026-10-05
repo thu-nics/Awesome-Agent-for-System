@@ -1,0 +1,56 @@
+{
+  "_comment": "迁移期的人工裁定，由 tools/migrate.py 在自动流程之后套用。这里是唯一允许覆盖自动判定结果的地方——每一条都写明依据，且会原样进 migration-review/ 供复核。迁移冻结后本文件可以删除，因为 data/entries.jsonl 与 data/results.jsonl 届时就是真源。",
+  "_record_drop_links": "原 README 第 274 行标题写 AutoOS、Org 与 Links 却整块抄自第 680 行的 EFFI-LEARNER（两行 Org 字符串逐字相同）。这条错链接让两个不同工作铸造出同一个 arxiv:2405.15189，进而被并成一条标题为 EFFI-LEARNER、链接却是 AutoOS 的条目。删掉 L274 的两条错链接后，L273/274/457 按标题并成 AutoOS（保留自己的 arxiv:2303.03378），L680 独立为 EFFI-LEARNER。",
+  "_same_work": "自动判定只在标题互为变体时才认同一 id。下面这组是人的判断：PyTorch 团队开源了 KernelAgent 代码仓，KernelFalcon 是与之对应的框架文章，二者是一个 system 的两个产物，故合并。",
+  "same_work": [
+    {
+      "titles": ["KernelAgent", "KernelFalcon"],
+      "why": "同一 system 的两处产物：代码仓 KernelAgent + 框架文章 KernelFalcon"
+    }
+  ],
+  "entries": {
+    "gh:meta-pytorch/KernelAgent": {
+      "aliases": ["KernelAgent", "KernelFalcon"],
+      "note": "PyTorch 团队开源的 KernelAgent 代码仓，与 KernelFalcon 框架文章是同一个 system 的两处产物，故合为一条；Links 分别指向代码仓与文章。人工裁定合并（见 same_work）。`aliases` 让 score 表里写的「KernelAgent」仍能挂到这条上。"
+    },
+    "workshop:2026-ai-systems-summer-school-2026-agentic-ai-for-ai-infra": {
+      "part2_section": "Cross-Domain & General Systems",
+      "note": "该 workshop 行由多个报告收拢而成，自动规则按成员多数把小节定到了 Hardware & Chip Design。收拢行的归属小节应由事件本身决定，不是由它恰好收拢了哪些报告决定，故回到 Cross-Domain & General Systems。"
+    },
+    "workshop:2026-architecture-2-0-workshop-on-agentic-ai-for-computing-system": {
+      "part2_section": "Cross-Domain & General Systems",
+      "note": "同上：收拢行的归属小节按事件本身定，回到 Cross-Domain & General Systems。"
+    },
+    "arxiv:2511.15915": {
+      "venue": "MLSys 2026",
+      "year": 2026,
+      "venue_occurrences": [
+        {
+          "venue": "ISCA 2026 Architecture 2.0 Workshop",
+          "venue_type": "workshop",
+          "year": 2026
+        }
+      ],
+      "note": "原表三处分别写 MLSys/2025（Part I、Part III）与 ISCA/2026（Part II）。查证：论文 arXiv:2511.15915 已被 MLSys 2026 接收；ISCA 2026 Arch-2.0 workshop 是同一篇的另一场报告（论文 PDF 挂在 harvard-edge.github.io/isca-26-arch-2-workshop）。两边都不是原表写的那个，主 venue 取 MLSys 2026，workshop 记为 occurrence。来源：https://mlsys.org/media/mlsys-2026/Slides/3808.pdf 、https://openreview.net/pdf?id=rtzcKSkffb"
+    }
+  },
+  "record_drop_links": {
+    "274": [
+      "https://arxiv.org/abs/2405.15189",
+      "https://github.com/huangd1999/EffiLearner"
+    ]
+  },
+  "baselines": {
+    "KernelAgent ‖ Single Kernel": {
+      "baseline_raw": "default torch.compile（KernelAgent 博客原文）",
+      "baseline_class": "non_sota",
+      "reason": "原表把对照列成了 cuBLAS / FlashAttention-3 / FlashInfer / vLLM 等一堆 production-grade 参考实现，并自承「不等同于单一 human SOTA」，故此前判为 unknown。博客正文写明实际对照是 default torch.compile，那就按博客口径记为非 SOTA：编译器默认配置不是专家手调的生产实现。"
+    }
+  },
+  "results": {
+    "AlphaEvolve ‖ Single Kernel": {
+      "selection": "excluded",
+      "selection_reason": "AlphaEvolve 是通用算法发现 agent，不是面向 AI 系统优化的专用方法；其 1.23× 不对应任何系统优化任务，口径上不该和其他点画在同一张图里，故从数值图剔除（条目仍保留在 Part I/III）。"
+    }
+  }
+}
