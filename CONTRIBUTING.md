@@ -24,7 +24,7 @@ are the team that maintains the list.
 | `data/config.json` | venue 规范化规则、链接黑名单、图的哈希 | — |
 | `data/overrides.json` | 迁移期的人工裁定记录（迁移冻结后可删） | — |
 | `README.md` | **生成物，不要手改** | — |
-| `images/overview.png` | 生成物，`tools/plot_overview.py` 画的（README 的 Overview 章节） | — |
+| `images/overview.png` | 生成物，`tools/plot_overview.py` 画的（README 顶部、仓库简介下方） | — |
 | `images/efficiency-scatter.png` | 生成物，`tools/plot.py` 画的 | — |
 
 `README.md` 里三张表都由 `data/entries.jsonl` 渲染，**一个作品在三个视图里是同一个 `id`**，所以不会再出现两处写法不一致。
@@ -118,7 +118,7 @@ CI 只跑这一条。`tools/plot.py` 依赖 matplotlib，**故意不进 CI**—�
 两张图都是手工重画的，改完数据记得各跑一次：
 
 ```bash
-python3 tools/plot_overview.py    # → images/overview.png（Overview 章节）
+python3 tools/plot_overview.py    # → images/overview.png（README 顶部总览图）
 python3 tools/plot.py             # → images/efficiency-scatter.png（效果总览）
 ```
 

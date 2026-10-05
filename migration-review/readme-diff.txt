@@ -1,6 +1,6 @@
 --- /tmp/orig-readme.md	2026-10-04 22:43:02
-+++ README.md	2026-10-04 22:41:51
-@@ -1,11 +1,21 @@
++++ README.md	2026-10-05 15:26:05
+@@ -1,11 +1,15 @@
  # Awesome-Agent-for-System
  
  [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
@@ -13,18 +13,12 @@
  
 +> **This file is generated.** Edit [`data/entries.jsonl`](data/entries.jsonl) and run `python3 tools/build.py --write`; CI rejects a README that disagrees with the data.
 +
-+## Overview
-+
 +![The four dimensions of this list](images/overview.png)
-+
-+The list organizes around four dimensions, and they are not all the same kind of thing. **How it was published** and **Which system it targets** partition the works — every one appears exactly once in each. **What the agent does** and **Research level** are multi-label, so an entry can carry several, and those two rows do not add up to the entry count.
-+
-+Bar lengths are scaled within each branch; the count on each row is the actual number.
 +
  ## Taxonomy
  
  Every entry carries a **research level**, which distinguishes *what is being measured or optimized*:
-@@ -14,275 +24,233 @@
+@@ -14,275 +18,232 @@
  |---|---|---|
  | `L1` | General Agent Capability | Agents optimized for general tasks |
  | `L2` | System-Specialized Agent | Agents optimized for systems tasks |
@@ -50,7 +44,6 @@
 +
  ## Contents
  
-+- [Overview](#overview)
 +- [What Agents Have Achieved So Far](#what-agents-have-achieved-so-far)
  - [Part I: Agent Methods](#part-i-agent-methods)
  - [Part II: System Domains](#part-ii-system-domains)
@@ -452,7 +445,7 @@
  ## Part II: System Domains
  
  *What is optimized: a concrete system — kernels, compilers, OS, databases, networks, clusters, chips — with an agent in the loop.*
-@@ -308,63 +276,57 @@
+@@ -308,63 +269,57 @@
  | 2026 | fix: update inference stack versions and enable Grove for dynamo workloads | NVIDIA AI Cluster Runtime | NVIDIA | `L2` | — |
  | 2026 | [Remove O(DP-world-size) overhead from distributed optimizer init and dp_zero checkpoint paths](https://github.com/NVIDIA/megatron-lm/pull/5255) | Megatron-LM | NVIDIA | `L2` | — |
  | 2026 | [Restore mp_start_method config and add mp_forkserver_preload config](https://github.com/apache/airflow/pull/68875) | Apache Airflow | apache | `L2` | `Runtime Efficiency` |
@@ -529,7 +522,7 @@
  | 2025 | Adaptive Self-improvement Agentic System for ML Library Development | ICLR 2025 DL4C | — | `L1` `L2` | `Runtime Efficiency` | [paper](https://arxiv.org/abs/2502.02534) · [blog](https://iclr.cc/virtual/2025/workshop/23976) |
  | 2025 | Astra: A Multi-Agent System for GPU Kernel Performance Optimization | NeurIPS | Anjiang Wei et al. | `L2` | `Runtime Efficiency` | [blog](https://neurips.cc/virtual/2025/131699) |
  | 2025 | Autocomp: LLM-Driven Code Optimization for Tensor Accelerators | NeurIPS 2025 ML for Systems | UC Berkeley | `L2` | `Runtime Efficiency` | [paper](https://openreview.net/forum?id=9AkW2jw3HA) · [blog](https://neurips.cc/virtual/2025/129120) |
-@@ -373,57 +335,62 @@
+@@ -373,57 +328,62 @@
  | 2025 | Hot Chips 2025 Tutorial 2: AI Kernel Programming | Hot Chips 2025 | Hot Chips | `L2` | `Runtime Efficiency` | [blog](https://hc2025.hotchips.org/program/) |
  | 2025 | How to Build Agents to Generate Kernels for Faster LLMs (and Other Models!) | NeurIPS | Sina Rafati; Hao Li; Efthimios T. Gianitsos; Sharon Zhou | `L2` | `Runtime Efficiency` | [blog](https://neurips.cc/virtual/2025/128792) |
  | 2025 | KernelBand: Steering LLM-based Kernel Optimization via Hardware-Aware Multi-Armed Bandits | ICML | HKUST SFU UT Dallas | `L2` | `Runtime Efficiency` | [paper](https://openreview.net/forum?id=d8e2jBfMpE) · [code](https://github.com/TongmingLAIC/KernelBand) |
@@ -552,7 +545,7 @@
 +| 2025 | SwizzlePerf: Hardware-Aware LLMs for GPU Kernel Performance Optimization | NeurIPS (also NeurIPS 2025 ML for Systems) | Arya Tschand; Kesavan Ramakrishnan; Muhammad Awad; Ryan Swann; Jeffrey Ma; Keith Lowery; Ganesh Dasika; Vijay Janapa Reddi | `L2` | `Runtime Efficiency` | [paper](https://openreview.net/forum?id=a5aJi9OAr0) · [blog](https://neurips.cc/virtual/2025/129101) · [paper](https://arxiv.org/pdf/2508.20258) |
  | 2025 | Unlocking Performance: Harnessing LLMs To Streamline GPU Kernel Development in PyTorch | PyTorch Conference 2025 | Sahan Paliskara — Meta/PyTorch | `L2` | `Runtime Efficiency` `Engineering Efficiency` | [blog](https://pytorchconference.sched.com/list/descriptions) |
  | 2024 | WarpDrive: An Agentic Workflow for Ninja GPU Transformations | NeurIPS | Sana Damani; Siva Kumar Sastry Hari; Mark Stephenson; Christos Kozyrakis | `L2` | `Runtime Efficiency` | [blog](https://neurips.cc/virtual/2024/workshop/84699) |
- 
++
 +<details>
 +<summary><b>MindSpore AKG Meetup: intelligent operator generation and multi-agent optimization</b> — 4 talks</summary>
 +
@@ -560,7 +553,7 @@
 +- MindSpore AKG Meetup: intelligent operator generation and multi-agent optimization ([blog](https://www.mindspore.cn/news/zh/2026-4-30))
 +- 基于 Agent 的算子自动生成简介与 AKG Agent ([blog](https://www.mindspore.cn/news/zh/2026-4-30))
 +- 基于多智能体协同优化的高性能算子自动生成系统 ([blog](https://www.mindspore.cn/news/zh/2026-4-30))
-+
+ 
 +</details>
 +
  ### Compiler & Program Optimization
@@ -623,7 +616,7 @@
  
  ### OS & Runtime
  
-@@ -431,34 +398,39 @@
+@@ -431,34 +391,39 @@
  
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
@@ -679,7 +672,7 @@
  ### Database & Data Systems
  
  *Databases, data warehouses, graph/data systems*
-@@ -469,7 +441,7 @@
+@@ -469,7 +434,7 @@
  | 2026 | Bespoke OLAP | Tech Report | UCB Sky | `L2` `L4` | `Runtime Efficiency` | [blog](https://ucbskyadrs.github.io/blog/bespoke-olap/) |
  | 2026 | LLM + Database Tuning Advisor | arXiv | Microsoft | `L2` | `Runtime Efficiency` | [paper](https://arxiv.org/html/2603.09181v1) |
  | 2026 | Workshop on Systems for Data-centric Agents with Human-in-the-loop (DASHSys) | VLDB | — | `L3` | `Agent-Friendliness` | [blog](https://vldb.org/2026/workshops.html) · [code](https://dashsys-workshop-vldb.github.io/) |
@@ -688,7 +681,7 @@
  | 2025 | A Survey of LLM × DATA | arXiv | AI | `L2` `L3` | `Engineering Efficiency` `Runtime Efficiency` | [paper](https://arxiv.org/abs/2505.18458) |
  | 2025 | LLM/Agent-as-Data-Analyst: A Survey | arXiv | + / / MIT CSAIL / AI Lab | `L2` `L3` | `Engineering Efficiency` | [paper](https://arxiv.org/abs/2509.23988) |
  | 2025 | Toward Real-World Table Agents: Capabilities, Workflows, and Design Principles for LLM-based Table Intelligence | arXiv | — | `L2` `L3` | `Engineering Efficiency` `Correctness & Reliability` | [paper](https://arxiv.org/abs/2507.10281) |
-@@ -480,102 +452,124 @@
+@@ -480,102 +445,124 @@
  
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
@@ -859,7 +852,7 @@
  | 2025 | SkyRL | GitHub | UCB Sky | `L1` | `Task Effectiveness` | [code](https://github.com/NovaSky-AI/SkyRL) |
  | 2025 | The OpenHands Software Agent SDK: A Composable and Extensible Foundation for Production Agents | MLSys | OpenHands affiliation | `L3` | `Agent-Friendliness` `Correctness & Reliability` | [paper](https://arxiv.org/abs/2511.03690) · [blog](https://docs.openhands.dev/sdk) · [code](https://github.com/OpenHands/software-agent-sdk) |
  | 2024 | A Match Made in Silicon: The Co-Evolution of Systems and AI (NeurIPS 2024 Keynote) | NeurIPS | Lidong Zhou (Microsoft Research) | `L2` `L4` | `Runtime Efficiency` | [paper](https://www.microsoft.com/en-us/research/podcast/neurips-2024-the-co-evolution-of-ai-and-systems-with-lidong-zhou/) · [blog](https://neurips.cc/virtual/2024/invited-talk/101132) |
-@@ -587,27 +581,12 @@
+@@ -587,27 +574,12 @@
  
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
@@ -890,7 +883,7 @@
  | 2026 | Fail2Bench: Turning RTL Agent Failures into a Self-Curating Benchmark | ISCA 2026 Architecture 2.0 | — | `L2` `L3` | `Evaluation` | [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/) |
  | 2026 | From Vibe Coding to Silicon: Engineering Agentic Systems for Hardware Design | DAC | — | `L2` | `Engineering Efficiency` | [blog](https://63dac.conference-program.com/?post_type=page&p=16&id=TUT102&sess=sess193) |
  | 2026 | GREAT (gen-AI Red-Team Evaluation of Microelectronics Assurance and Trust) | DAC | — | `L2` | `Safety & Security` `Evaluation` | [blog](https://63dac.conference-program.com/?post_type=page&p=16&id=WKSHP104&sess=sess198) |
-@@ -615,20 +594,41 @@
+@@ -615,20 +587,41 @@
  | 2026 | ICLAD-DAC 2026 GenAI Chip Hackathon | DAC | ICLAD | `L2` `L3` | `Evaluation` | [blog](https://iclad.ai/hackathon) |
  | 2026 | Intelligent Chip Design with Agentic AI EDA | ASP-DAC | James Gu (Cadence) | `L2` | `Engineering Efficiency` | [blog](https://www.aspdac.com/aspdac2026/program/program-abstract.html) |
  | 2026 | Large Language Models for Secure Hardware Design: A Survey | arXiv | NYU Tandon | `L2` | `Safety & Security` `Engineering Efficiency` | [paper](https://arxiv.org/abs/2605.10807) |
@@ -938,7 +931,7 @@
  ### HPC & Scientific Computing
  
  *HPC facilities, workflows, numerical computing*
-@@ -639,10 +639,10 @@
+@@ -639,10 +632,10 @@
  | 2026 | Academy Tutorial ISC 2026 (Building Scalable Agentic Systems for Science) | ISC | Alok Kamatar; Kyle Chard | `L2` `L3` | `Engineering Efficiency` | [blog](https://academy-agents.org/blog/2026-06-22-isc-tutorial.html) · [code](https://github.com/academy-agents/academy-tutorial) |
  | 2026 | AgenticAI4HPC'26: The First International Workshop on Agentic AI for HPC | SC | — | `L2` | `Runtime Efficiency` | [paper](https://sc26.supercomputing.org/program/workshops/) · [blog](https://sc26.supercomputing.org/2026/04/a-gold-standard-sc26-welcomes-50-workshops-to-chicago/) |
  | 2026 | HPC Coding Agent (MCP+OpenEvolve) | Blog | AMD (ROCm) | `L2` `L3` | `Runtime Efficiency` | [blog](https://rocm.blogs.amd.com/artificial-intelligence/hpc-agent-openevolve/README.html) |
@@ -952,7 +945,7 @@
  | 2025 | Frontiers in Generative AI for HPC Science and Engineering | SC | — | `L2` | `Runtime Efficiency` | [blog](https://sc25.conference-program.com/) |
  | 2025 | Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces | ICML | Anjiang Wei; Allen Nie; Thiago Teixeira; Rohan Yadav; Wonchan Lee; Ke Wang; Alex Aiken | `L2` `L3` | `Runtime Efficiency` | [paper](https://openreview.net/forum?id=DFplmbCyR4) · [blog](https://icml.cc/virtual/2025/49872) |
  | 2025 | Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces (DL4C @ NeurIPS 2025 occurrence) | NeurIPS 2025 DL4C | Anjiang Wei et al. | `L2` `L3` | `Runtime Efficiency` `Agent-Friendliness` | [paper](https://arxiv.org/abs/2410.15625) · [blog](https://dl4c.github.io/papers/) |
-@@ -657,7 +657,7 @@
+@@ -657,7 +650,7 @@
  | 2026 | 1st International Workshop on AI-Driven Cyber-Resilience for Autonomous Cyber-Physical Systems (AICR-ACS) | ACSOS 2026 | — | `L2` | `Safety & Security` | [blog](https://2026.acsos.org/track/acsos-2026-workshops) · [code](https://aicr-acs.github.io/) |
  | 2026 | A Survey of Agentic AI and Cybersecurity | arXiv | Tennessee Tech University + | `L2` | `Safety & Security` `Engineering Efficiency` | [paper](https://arxiv.org/abs/2601.05293) |
  | 2026 | A Survey of LLM-Driven Penetration Testing: Taxonomy, Co-Evolution, and Open Challenges | arXiv | — | `L2` | `Safety & Security` `Engineering Efficiency` | [paper](https://arxiv.org/abs/2607.02605) |
@@ -961,7 +954,7 @@
  
  ### General Software Engineering
  
-@@ -666,21 +666,21 @@
+@@ -666,21 +659,21 @@
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
  | 2026 | 5th Deep Learning for Code Workshop (DL4C) | ICML | DL4C Workshop | `L1` `L2` | `Engineering Efficiency` | [blog](https://icml.cc/virtual/2026/workshop/54074) · [code](https://dl4c.github.io/papers/) |
@@ -994,7 +987,7 @@
  
  ### Cross-Domain & General Systems
  
-@@ -689,24 +689,61 @@
+@@ -689,24 +682,61 @@
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
  | 2026 | Agent Native（让世界适应 Agent） | Blog | — | `L3` `L4` | `Agent-Friendliness` | [blog](https://zhuanlan.zhihu.com/p/2044384810550965030) |
@@ -1062,7 +1055,7 @@
  ---
  
  ## Part III: Benchmarks
-@@ -719,23 +756,21 @@
+@@ -719,23 +749,21 @@
  
  | Year | Work | Venue | Org | Level | Tags | Links |
  |---|---|---|---|---|---|---|
@@ -1090,7 +1083,7 @@
  | 2025 | Towards Robust Agentic CUDA Kernel Benchmarking, Verification, and Optimization | arXiv | Sakana AI | `L2` | `Correctness` `Efficiency & Performance` `Code Generation` | [paper](https://arxiv.org/pdf/2509.14279) · [code](https://github.com/SakanaAI/robust-kbench) |
  | 2025 | TRITONBENCH: Benchmarking Large Language Model Capabilities for Generating Triton Operators | ACL | Tianjin University | `L2` | `Code Generation` `Correctness` | [paper](https://arxiv.org/pdf/2502.14752) · [code](https://github.com/thunlp/TritonBench) |
  
-@@ -767,7 +802,7 @@
+@@ -767,7 +795,7 @@
  |---|---|---|---|---|---|---|
  | 2026 | InferenceBench: A Benchmark for Open-Ended LLM Inference Optimization by AI Agents | arXiv | Tübingen AI Center | `L2` | `Efficiency & Performance` `End-to-End Tasks` | [paper](https://arxiv.org/pdf/2607.20468) · [blog](https://inferencebench.ai/) · [code](https://github.com/aisa-group/InferenceBench) |
  | 2026 | PithTrain: A Compact and Agent-Native MoE Training System | arXiv | CMU | `L4` | `Efficiency & Performance` `End-to-End Tasks` | [paper](https://arxiv.org/abs/2605.31463) · [blog](https://blog.mlc.ai/2026/06/01/pithtrain-compact-agent-native-moe-training-system) · [code](https://github.com/mlc-ai/ate-bench) |
@@ -1099,7 +1092,7 @@
  | 2025 | Optimizing PyTorch Inference with LLM-Based Multi-Agent Systems | MLSys | Northwestern University Lawrence Berkeley National Laboratory | `L2` | `Efficiency & Performance` | [paper](https://arxiv.org/abs/2511.16964) · [code](https://github.com/pike-project/pike) |
  
  ### Hardware & Chip Design
-@@ -821,7 +856,7 @@
+@@ -821,7 +849,7 @@
  
  ## Contributing
  

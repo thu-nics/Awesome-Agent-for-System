@@ -38,7 +38,6 @@ FIGURE = "images/efficiency-scatter.png"
 OVERVIEW_FIGURE = "images/overview.png"
 RULE = "---"
 
-OVERVIEW_HEADING = "Overview"
 EFFECT_HEADING = "What Agents Have Achieved So Far"
 
 # How each `derivation` value turns a `metric_raw` cell into the number on the
@@ -250,6 +249,11 @@ def render_header(entries: list[dict]) -> str:
     The upper bound in particular is not "today". It is the latest *scheduled*
     venue in the data, which can be a future date — the closing end of the span
     means the list reaches that far, not that anything was measured by then.
+
+    The overview figure closes the masthead, with no heading and no prose of its
+    own: it is a picture of the corpus, and it reads as part of the description
+    above it rather than as a section a reader navigates to. tools/plot_overview.py
+    draws the PNG; this function only emits the reference.
     """
     months = sorted({e["date"] for e in entries if e.get("date")})
     # shields.io: `_` renders as a space and a single `-` separates the label
@@ -269,7 +273,9 @@ def render_header(entries: list[dict]) -> str:
 
 > A curated list of papers, blogs, code and benchmarks on **LLM Agents for computer systems** — agents that optimize, generate, operate and evolve systems (kernels, compilers, OS, databases, networks, chips, LLM infra), and systems that are (re)designed to be agent-native.
 
-> **This file is generated.** Edit [`data/entries.jsonl`](data/entries.jsonl) and run `python3 tools/build.py --write`; CI rejects a README that disagrees with the data."""
+> **This file is generated.** Edit [`data/entries.jsonl`](data/entries.jsonl) and run `python3 tools/build.py --write`; CI rejects a README that disagrees with the data.
+
+![The four dimensions of this list]({OVERVIEW_FIGURE})"""
 
 
 def render_taxonomy(tax: dict) -> str:
@@ -277,27 +283,9 @@ def render_taxonomy(tax: dict) -> str:
     return TAXONOMY_LEAD.format(level_rows=rows)
 
 
-def render_overview() -> str:
-    """The figure that comes first, above the Taxonomy section.
-
-    The image is drawn by tools/plot_overview.py, which needs matplotlib and is
-    therefore not part of this build. Only the reference is generated here, so
-    `--check` still proves the README matches the data without proving anything
-    about the PNG.
-    """
-    return f"""## {OVERVIEW_HEADING}
-
-![The four dimensions of this list]({OVERVIEW_FIGURE})
-
-The list organizes around four dimensions, and they are not all the same kind of thing. **How it was published** and **Which system it targets** partition the works — every one appears exactly once in each. **What the agent does** and **Research level** are multi-label, so an entry can carry several, and those two rows do not add up to the entry count.
-
-Bar lengths are scaled within each branch; the count on each row is the actual number."""
-
-
 def render_toc(tax: dict) -> str:
     lines = ["## Contents", ""]
-    for heading in (OVERVIEW_HEADING, EFFECT_HEADING):
-        lines.append(f"- [{heading}](#{slugify(heading)})")
+    lines.append(f"- [{EFFECT_HEADING}](#{slugify(EFFECT_HEADING)})")
     for key in ("I", "II", "III"):
         title = tax["parts"][key]["title"]
         lines.append(f"- [{title}](#{slugify(title)})")
@@ -382,7 +370,6 @@ def build(tax: dict, entries: list[dict], results: list[dict]) -> str:
     blocks: list[str] = []
 
     blocks.append(render_header(entries))
-    blocks.append(render_overview())
     blocks.append(render_taxonomy(tax))
     blocks.append(RULE)
     blocks.append(render_toc(tax))
