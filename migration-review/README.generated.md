@@ -6,8 +6,6 @@
 
 > A curated list of papers, blogs, code and benchmarks on **LLM Agents for computer systems** — agents that optimize, generate, operate and evolve systems (kernels, compilers, OS, databases, networks, chips, LLM infra), and systems that are (re)designed to be agent-native.
 
-> **This file is generated.** Edit [`data/entries.jsonl`](data/entries.jsonl) and run `python3 tools/build.py --write`; CI rejects a README that disagrees with the data.
-
 ![The four dimensions of this list](images/overview.png)
 
 ## Taxonomy

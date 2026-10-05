@@ -254,6 +254,13 @@ def render_header(entries: list[dict]) -> str:
     own: it is a picture of the corpus, and it reads as part of the description
     above it rather than as a section a reader navigates to. tools/plot_overview.py
     draws the PNG; this function only emits the reference.
+
+    There used to be a second blockquote here saying the file is generated and
+    that editing it by hand is pointless. It moved to CONTRIBUTING.md, which has
+    to teach the whole workflow anyway: a reader who needs that warning will
+    not be reading the README's masthead, and a reader who is reading it has
+    already decided whether to contribute. `--check` and CI are the actual
+    enforcement; the sentence was only ever a signpost to them.
     """
     months = sorted({e["date"] for e in entries if e.get("date")})
     # shields.io: `_` renders as a space and a single `-` separates the label
@@ -272,8 +279,6 @@ def render_header(entries: list[dict]) -> str:
 ![Coverage](https://img.shields.io/badge/covers-{coverage}-green)
 
 > A curated list of papers, blogs, code and benchmarks on **LLM Agents for computer systems** — agents that optimize, generate, operate and evolve systems (kernels, compilers, OS, databases, networks, chips, LLM infra), and systems that are (re)designed to be agent-native.
-
-> **This file is generated.** Edit [`data/entries.jsonl`](data/entries.jsonl) and run `python3 tools/build.py --write`; CI rejects a README that disagrees with the data.
 
 ![The four dimensions of this list]({OVERVIEW_FIGURE})"""
 
