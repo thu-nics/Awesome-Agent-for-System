@@ -26,6 +26,7 @@ Do not hand-edit generated README tables or images. `tools/migrate.py`, `data/ov
 ## Update catalog records
 
 1. Locate the work by stable identifiers, URLs, title, and aliases before adding a record. Verify new factual metadata against supplied evidence or primary sources such as the paper, official proceedings, or project repository. Preserve unknown values rather than inventing them.
+   When a source workbook is supplied, consult matching rows there first and record sheet/cell references. Inspect both cell text and hyperlink targets: a cell can contain several URLs while its hyperlink points only to the first. Disambiguate shared workshop/program URLs by title. If the workbook has no usable source, points only to a generic homepage, or conflicts with the linked content, verify the work through primary web sources rather than copying the error.
 2. Edit the existing record for an existing work. A preprint later accepted at a conference remains one work: update its publication metadata and preserve other appearances in `venue_occurrences`.
 3. For a new work, use the complete entry example in `CONTRIBUTING.md` and comparable existing records. Store each object on one UTF-8 JSONL line, without a trailing comma, preserving non-ASCII text. Set new `_migrate` fields to `null`; record the actual contributor when known, without inventing attribution.
 4. Preserve an existing `id` even when the title, venue, or available links change. For new IDs, use `tools/lib/ids.py::mint_id()` and its priority: arXiv, DOI, OpenReview, ACL, USENIX, GitHub repository root, then year/title slug. Workshop or competition container repositories must not identify individual works. Check uniqueness across the catalog.
@@ -38,16 +39,17 @@ A work can belong to several views using one record. Use `null` for an unused vi
 | Display | Record fields |
 |---|---|
 | Shared metadata | `title`, `year`, `venue`, `venue_type`, `venue_occurrences`, `levels`, `links` |
-| Organization/authors | `institutions`, `authors`, `org_raw` |
+| Organization | `institutions` (affiliations only; author names stay in `authors`) |
 | Part I: Agent Methods | `part1.facets` |
 | Part II: System Domains | `part2.section`, `part2.goals`, `part2.kind` |
 | Part III: Benchmarks | `part3.section`, `part3.measures` |
 | Agent-Landed PRs | `pr.url`, `pr.repo_display`, with goals in `part2.goals` and `part2.kind: "pr"` |
 
-- A nonempty `org_raw` overrides `institutions` and `authors` in the renderer. Correct it too, or clear it when the structured fields should take precedence.
+- The Org column renders only `institutions`. Keep author and speaker names in `authors` or `talks[].speakers`; never put them in `institutions`. `org_raw` is legacy migration metadata and is not rendered. When correcting a mixed raw cell, move verified affiliations into `institutions`, preserve identifiable people in `authors`, and clear `org_raw`. Use affiliations at the time of the work, not a person's current employer or a workshop sponsor. If no affiliation can be verified, leave `institutions` empty so Org displays an em dash.
 - Use only `L1`–`L4` and the corresponding vocabularies in `taxonomy.json`. Keep `facets`, `goals`, and `measures` separate; choose up to three supported Part I facets rather than filling every possible tag.
 - Match Part II and Part III section names exactly to their respective taxonomy sections. A misspelled section can silently hide a record from the README. For a PR, use the existing Agent-Landed PRs record structure, including a nonempty `pr` block.
 - Link `kind` is `paper`, `blog`, or `code`. Use `tools/lib/ids.py::link_source()` for source classification when needed, and respect the configured link denylist. The build does not automatically normalize or validate these fields.
+- Classify links by their actual destination, not just their workbook column or host. GitHub repositories are `code`; a verified paper or technical-report PDF hosted on GitHub can be `paper`, preferably using a verified direct PDF URL instead of a blob preview. Conference indexes, project homepages, and slides are not papers or code repositories. Check the target title as well as HTTP availability; a successful response can still be the wrong work. Access denials, bot checks, or timeouts alone do not prove a link is incorrect.
 - Add a taxonomy category only when the requested work requires it. When adding a facet, inspect `FACET_COLORS` in `tools/plot.py` so its plotted color is handled deliberately.
 - README rows sort by descending year, then case-insensitive title, then ID. Do not rearrange JSONL records just to change display order.
 
@@ -88,6 +90,7 @@ The README build uses only the Python standard library. Plotting requires `matpl
 
 ```bash
 python3 tools/build.py --check
+python3 -m unittest discover -s tools -p 'test_*.py'
 git diff --check
 git diff --stat
 git diff -- data/ README.md

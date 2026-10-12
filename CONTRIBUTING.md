@@ -68,6 +68,7 @@ are the team that maintains the list.
    - `date`：`YYYY-MM`，**只到月**，不知道就写 `null`。不要写日。汇总表那列虽然是 datetime，但 554 行里有 318 行落在当月 1 号——填表人只记得月份，日子是占位符；剩下的是 `2026年07月`、`2025.9`、`2026-05-22 to 2026-05-23` 这类根本不带日的文本。README 顶部的 `covers` 徽章由这个字段推出来（取最早和最新各一条），写日就是在编造精度。
    - `year` 与 `date` 不必一致到月份：`year` 是该作品**由哪个视图显示**的年份，`date` 是它**第一次出现**的时间。跨年合并（同一作品去年是 arXiv、今年中了会）时前者取正式会议年、后者取最早那次。
    - `levels`：`L1`/`L2`/`L3`/`L4` 的子集，多层就写多层，例如 `["L2","L3"]`。
+   - `institutions`：只填工作所属机构，不混入作者或报告人姓名。README 的 Org 列只渲染这个字段；作者信息保存在 `authors`，报告人可保存在 `talks[].speakers`。机构应以该工作发表时的一手来源为准，不用作者现任单位或 workshop 赞助商代替。无法核实就填 `[]`，显示为 `—`。`org_raw` 是迁移遗留字段，不再用于展示；整理旧记录时把机构和姓名分别归位，再将它设为 `null`。
    - `links`：`kind` 只有 `paper`/`blog`/`code` 三种；`source` 是链接类型（`arxiv`/`doi`/`openreview`/`acl`/`usenix`/`github`/`primary`/`program`/`publisher`），`tools/lib/ids.py` 的 `link_source()` 按 URL 判，拿不准就照抄同类条目的写法。
    - `venue_occurrences`：同一个作品在别处也出现过（会议之外的 workshop、预印本）时填在这里，例如 `[{"venue": "ICLR 2025 DL4C", "venue_type": "workshop", "year": 2025}]`。README 的 Venue 列会渲染成 `ICLR (also ICLR 2025 DL4C)`。**不要为它再开第二行。**
    - 三套 tag 分开放，**不要混**：`part1.facets`（Part I 用）、`part2.goals`（Part II 用）、`part3.measures`（Part III 用）。取值只能从 `data/taxonomy.json` 的 `vocabularies` 里挑，语义不同但字面撞车的（Part II 的 `Evaluation` vs Part I 的 `Verification & Evaluation`）不是同一个东西。
@@ -111,9 +112,10 @@ are the team that maintains the list.
 
 ```bash
 python3 tools/build.py --check    # README 与 data/ 一致？（不需要任何第三方依赖）
+python3 -m unittest discover -s tools -p 'test_*.py'  # README 渲染回归检查
 ```
 
-CI 只跑这一条。`tools/plot.py` 依赖 matplotlib，**故意不进 CI**——数据变了由人手工重画。
+CI 跑上述一致性检查和渲染回归检查。`tools/plot.py` 依赖 matplotlib，**故意不进 CI**——数据变了由人手工重画。
 
 两张图都是手工重画的，改完数据记得各跑一次：
 
