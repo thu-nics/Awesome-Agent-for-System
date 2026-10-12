@@ -5,8 +5,8 @@ The figure tools/build.py puts above the Taxonomy section: a reader should be
 able to see the shape of the corpus before scrolling it. Four branches, in four
 columns, and they are deliberately not all the same kind of thing:
 
-    How it was published      venue_type — a partition of all 319
-    Which system it targets   Part II section — a partition of the 253 in Part II
+    How it was published      venue_type — a partition of the corpus
+    Which system it targets   Part II section — a partition of Part II
     What the agent does       Part I facet — multi-label, entries carry up to 3
     Research level            L1-L4 — multi-label
 
@@ -83,6 +83,7 @@ def tag_count(rows, view: str, field: str) -> collections.Counter:
 
 def build_branches(tax: dict, rows: list[dict]) -> list[dict]:
     n = len(rows)
+    n_part1 = sum(bool(r.get("part1")) for r in rows)
 
     venue = count(rows, lambda r: True, lambda r: r.get("venue_type") or "unknown")
     # Collapse to the names a reader would use. `conference` and `journal` both
@@ -118,9 +119,9 @@ def build_branches(tax: dict, rows: list[dict]) -> list[dict]:
         {"name": "Which system it targets",
          "note": f"the {sum(p2.values())} in Part II, less {n_pr} agent-landed PRs",
          "leaves": rank(sections), "denom": sum(p2.values())},
-        {"name": "What the agent does", "note": "the 179 in Part I, multi-label",
+        {"name": "What the agent does", "note": f"the {n_part1} in Part I, multi-label",
          "leaves": rank(facet_rows), "denom": sum(facets.values())},
-        {"name": "Research level", "note": "all 319, multi-label",
+        {"name": "Research level", "note": f"all {n}, multi-label",
          "leaves": rank(level_rows), "denom": sum(lv.values())},
     ]
 
