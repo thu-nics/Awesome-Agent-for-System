@@ -71,6 +71,7 @@ are the team that maintains the list.
    - `links`：`kind` 只有 `paper`/`blog`/`code` 三种；`source` 是链接类型（`arxiv`/`doi`/`openreview`/`acl`/`usenix`/`github`/`primary`/`program`/`publisher`），`tools/lib/ids.py` 的 `link_source()` 按 URL 判，拿不准就照抄同类条目的写法。
    - `venue_occurrences`：同一个作品在别处也出现过（会议之外的 workshop、预印本）时填在这里，例如 `[{"venue": "ICLR 2025 DL4C", "venue_type": "workshop", "year": 2025}]`。README 的 Venue 列会渲染成 `ICLR (also ICLR 2025 DL4C)`。**不要为它再开第二行。**
    - 三套 tag 分开放，**不要混**：`part1.facets`（Part I 用）、`part2.goals`（Part II 用）、`part3.measures`（Part III 用）。取值只能从 `data/taxonomy.json` 的 `vocabularies` 里挑，语义不同但字面撞车的（Part II 的 `Evaluation` vs Part I 的 `Verification & Evaluation`）不是同一个东西。
+   - **Part I 按 facet 分成小节，所以带 N 个 facet 的作品会被列 N 次**（最多 3 次）。这不是又回到「同一批作品抄几遍」的老问题：它是**同一行数据渲染出来的投影**，改了行里那一处，三个小节一起变。手抄的问题是「同一件作品有两个可以各自编辑的副本」，这里只有一个。同理，Part I 的**行数不等于作品数**。
    - `contributors`：谁录的。这是唯一的历史归属记录，写完就交给 git blame 了。
    - `_migrate` 是迁移期的临时字段，新条目写 `null`。
 

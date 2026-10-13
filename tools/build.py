@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -31,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib import points as pointslib  # noqa: E402
-from lib.slug import slugify  # noqa: E402
+from lib.slug import Slugger  # noqa: E402
 
 DATA = ROOT / "data"
 FIGURE = "images/efficiency-scatter.png"
@@ -213,7 +214,7 @@ L1/L2 measure the **agent**; L3/L4 measure the **system**.
 
 **How to read the tables.**
 
-- **Part I** is one flat, year-sorted table: agent-method works are hard to sort into a single "primary" bucket, so instead of subsections every entry carries up to 3 **facet tags** describing all the agent aspects it involves — filter by scanning tags, not sections.
+- **Part I** — subsection = an **agent facet**. A work is usually several at once, so it is listed under each of its facets and the rows do not add up to the number of works. The Tags column shows the other facets each row also carries.
 - **Part II** — subsection = the **system domain** being optimized; tags = the **optimization goals**. A special subsection lists **agent-landed PRs**: real pull requests merged into production OSS projects.
 - **Part III** — subsection = the **system domain** under test; tags = what the benchmark **measures**.
 
@@ -288,12 +289,54 @@ def render_taxonomy(tax: dict) -> str:
     return TAXONOMY_LEAD.format(level_rows=rows)
 
 
-def render_toc(tax: dict) -> str:
+def heading_plan(tax: dict) -> list[tuple[int, str]]:
+    """Every heading the finished README carries, in document order.
+
+    Two things need this list and they must agree. The Contents block links to
+    some of these headings, and GitHub decides an anchor by counting repeats of
+    the heading *text* from the top of the document — so the same title gets a
+    different anchor depending on where it sits. Eight section names appear
+    under both Part II and Part III, which is exactly that case.
+
+    That makes this order load-bearing, and it is why headings the Contents
+    block never links to are in here too: `## Contents` itself, and the ones in
+    the tail. Leaving them out would shift every count after them.
+
+    It is also why build() re-derives the headings from the rendered text and
+    compares: this list is a second copy of something the document already
+    says, and a second copy is a thing that drifts.
+    """
+    plan: list[tuple[int, str]] = [(2, "Taxonomy"), (2, "Contents"), (2, EFFECT_HEADING)]
+    plan.append((2, tax["parts"]["I"]["title"]))
+    plan += [(3, f) for f in tax["vocabularies"]["facets"]]
+    for key in ("II", "III"):
+        plan.append((2, tax["parts"][key]["title"]))
+        plan += [(3, s["name"]) for s in tax["parts"][key]["sections"]]
+    plan += [(2, "Contributing"), (2, "Star History")]
+    return plan
+
+
+def anchored(plan: list[tuple[int, str]]) -> list[tuple[int, str, str]]:
+    slug = Slugger()
+    return [(level, text, slug.slug(text)) for level, text in plan]
+
+
+def render_toc(tax: dict, anchors: list[tuple[int, str, str]]) -> str:
+    """The Contents block, from the same heading list the document uses.
+
+    Every `###` heading in the document sits under Part I, II or III — the
+    masthead, Taxonomy, the effect section and the tail have no subsections — so
+    the rule is just "link the four `##` headings that have content under them,
+    and every `###`", with the subsections indented one step.
+    """
+    linked = {EFFECT_HEADING, tax["parts"]["I"]["title"],
+              tax["parts"]["II"]["title"], tax["parts"]["III"]["title"]}
     lines = ["## Contents", ""]
-    lines.append(f"- [{EFFECT_HEADING}](#{slugify(EFFECT_HEADING)})")
-    for key in ("I", "II", "III"):
-        title = tax["parts"][key]["title"]
-        lines.append(f"- [{title}](#{slugify(title)})")
+    for level, text, anchor in anchors:
+        if level == 2 and text not in linked:
+            continue
+        indent = "  " if level == 3 else ""
+        lines.append(f"{indent}- [{text}](#{anchor})")
     return "\n".join(lines)
 
 
@@ -370,24 +413,55 @@ def _render_talks(entry: dict) -> str:
     return "\n".join(lines)
 
 
+def check_headings(text: str, plan: list[tuple[int, str]]) -> None:
+    """The rendered document's headings must be the ones the plan promised.
+
+    heading_plan() exists so the Contents block can compute GitHub's anchors,
+    but it is a second copy of the document's own structure. If the two drift —
+    a section renamed in taxonomy.json, a Part added without a plan entry — the
+    Contents block silently links to anchors that do not exist. This turns that
+    into a failure at build time.
+    """
+    found = [(len(m.group(1)), m.group(2))
+             for m in re.finditer(r"^(#{2,3}) (.+)$", text, re.MULTILINE)]
+    if found != plan:
+        for i, (a, b) in enumerate(zip(found, plan)):
+            if a != b:
+                raise SystemExit(
+                    f"heading {i} is {a} in the rendered README but {b} in "
+                    "heading_plan(); the Contents anchors are computed from the "
+                    "plan, so they would point at the wrong headings."
+                )
+        raise SystemExit(
+            f"the README has {len(found)} `##`/`###` headings and heading_plan() "
+            f"has {len(plan)}; the first {min(len(found), len(plan))} agree."
+        )
+
+
 def build(tax: dict, entries: list[dict], results: list[dict]) -> str:
     parts = tax["parts"]
+    anchors = anchored(heading_plan(tax))
     blocks: list[str] = []
 
     blocks.append(render_header(entries))
     blocks.append(render_taxonomy(tax))
     blocks.append(RULE)
-    blocks.append(render_toc(tax))
+    blocks.append(render_toc(tax, anchors))
     blocks.append(RULE)
     blocks.append(render_effect_section(tax, entries, results))
     blocks.append(RULE)
 
     p1 = parts["I"]
-    facet_line = " · ".join(code(v) for v in tax["vocabularies"]["facets"])
+    part1 = [e for e in entries if e.get("part1")]
     blocks.append(
-        f"## {p1['title']}\n\n*{p1['blurb']}*\n\n**{p1['tag_label']}:** {facet_line}"
+        f"## {p1['title']}\n\n*{p1['blurb']}*\n\n"
+        f"**{len(part1)} works, "
+        f"{sum(len(e['part1'].get('facets') or []) for e in part1)} rows.**"
     )
-    blocks.append(render_works_table([e for e in entries if e.get("part1")], "part1", "facets"))
+    for facet in tax["vocabularies"]["facets"]:
+        rows = [e for e in part1 if facet in (e["part1"].get("facets") or [])]
+        blocks.append(f"### {facet}\n\n*{len(rows)} works*")
+        blocks.append(render_works_table(rows, "part1", "facets"))
 
     p2 = parts["II"]
     blocks.append(f"## {p2['title']}\n\n*{p2['blurb']}*")
@@ -419,7 +493,9 @@ def build(tax: dict, entries: list[dict], results: list[dict]) -> str:
     blocks.append(FOOTER)
 
     text = "\n\n".join(b.strip("\n") for b in blocks if b.strip())
-    return text.rstrip("\n") + "\n"
+    text = text.rstrip("\n") + "\n"
+    check_headings(text, heading_plan(tax))
+    return text
 
 
 # --- entry point -----------------------------------------------------------
