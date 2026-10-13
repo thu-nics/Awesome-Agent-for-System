@@ -16,3 +16,5 @@ jobs:
       # this job cannot break because a dependency moved.
       - name: README matches data/
         run: python3 tools/build.py --check
+      - name: README rendering regression tests
+        run: python3 -m unittest discover -s tools -p 'test_*.py'

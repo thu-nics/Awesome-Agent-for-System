@@ -106,21 +106,13 @@ def dash(value) -> str:
 
 
 def render_org(entry: dict) -> str:
-    """`org_raw` when the cell was never split, otherwise the split parts.
+    """Show work affiliations only; authors and legacy raw text are metadata.
 
-    The raw value wins because splitting is lossy in punctuation and the Org
-    column is free-form by design — it holds institutions, author lists, and
-    sometimes an institution followed by the authors who did the work.
+    An unknown affiliation stays unknown rather than falling back to a person
+    or an unreviewed migration cell that may contain author names.
     """
-    if entry.get("org_raw"):
-        return esc(entry["org_raw"])
-    institutions = list(entry.get("institutions") or [])
-    authors = list(entry.get("authors") or [])
-    if not institutions and not authors:
-        return "—"
-    head = " / ".join(institutions)
-    tail = "; ".join(authors)
-    return esc(f"{head}; {tail}" if head and tail else (head or tail))
+    institutions = entry.get("institutions") or []
+    return esc(" / ".join(institutions)) if institutions else "—"
 
 
 def render_venue(entry: dict) -> str:
