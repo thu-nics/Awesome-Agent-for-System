@@ -1,10 +1,16 @@
-"""Parsing of the hand-maintained README markdown tables.
+"""Parsing of the markdown tables, in both the shapes this repo has had.
 
-The README is the *derived* artifact once migration is done, but it is the only
-place the normalized tag vocabularies exist (the team's xlsx holds free text),
-so migration reads it back. Cell splitting has to survive two things the naive
-`line.split("|")` does not: escaped pipes inside Org cells, and pipes inside
-link syntax in the Agent-Landed-PRs titles.
+Two parsers, one row extractor, because the pages were split: `parse_readme()`
+reads the *original* single file, in which a Part is a `## Part I:` heading and
+its sections are `###`; `parse_page()` reads one of the three generated Part
+pages, in which the Part is the file itself and its sections are `##`, level
+with the page's own Contents. The original is the only place the normalized tag
+vocabularies ever existed (the team's xlsx holds free text), so migration reads
+it back — that is why parse_readme is still here and still parses the old shape.
+
+Cell splitting has to survive two things the naive `line.split("|")` does not:
+escaped pipes inside Org cells, and pipes inside link syntax in the
+Agent-Landed-PRs titles.
 """
 
 from __future__ import annotations
@@ -15,6 +21,11 @@ from dataclasses import dataclass, field
 PART_I = "I"
 PART_II = "II"
 PART_III = "III"
+
+# The heading of a page's own table of contents. Every generated page has one,
+# and on the three Part pages it sits at the same level as the sections, so the
+# parser has to be able to tell it apart from one.
+TOC_HEADING = "Contents"
 
 WORK_COLUMNS = ["Year", "Work", "Venue", "Org", "Level", "Tags", "Links"]
 PR_COLUMNS = ["Year", "PR", "Repo", "Org", "Level", "Goal"]
@@ -83,8 +94,38 @@ def _is_header(line: str) -> bool:
     return bool(cells) and cells[0] in ("Year",)
 
 
+def _row(
+    line: str, lineno: int, part: str, section: str | None, is_pr_table: bool
+) -> Row | None:
+    """A table line → a Row, or None when the line is not a data row.
+
+    The column count and the four-digit year are what separate a data row from
+    prose that happens to start with a pipe. Both parsers below end here, so the
+    two document shapes cannot drift apart on what counts as a row.
+
+    `is_pr_table` is the caller's state, not this function's: the header row of a
+    table is what says which table it is, and the Agent-Landed-PRs table has 6
+    columns where the work tables have 7.
+    """
+    if not line.startswith("|"):
+        return None
+    cells = split_cells(line)
+    # The Agent-Landed-PRs table has 6 columns, the work tables 7.
+    if len(cells) < (6 if is_pr_table else 7):
+        return None
+    if not re.fullmatch(r"\d{4}", cells[0]):
+        return None
+    return Row(lineno, part, section, is_pr_table, cells)
+
+
 def parse_readme(text: str) -> list[Row]:
-    """Return every data row, tagged with its part and subsection."""
+    """Return every data row, tagged with its part and subsection.
+
+    For the *original*, single-file README: the one the migration read its tag
+    vocabularies out of, and the one `data/overrides.json` refers to by line
+    number. It detects a Part from a `## Part I:` heading, which the split pages
+    no longer carry — see parse_page() for those. Do not point this at them.
+    """
     rows: list[Row] = []
     part: str | None = None
     section: str | None = None
@@ -116,13 +157,47 @@ def parse_readme(text: str) -> list[Row]:
             continue
         if _is_separator(line) or expect_header:
             continue
-        cells = split_cells(line)
-        # The Agent-Landed-PRs table has 6 columns, the work tables 7.
-        if len(cells) < (6 if is_pr_table else 7):
+        row = _row(line, lineno, part, section, is_pr_table)
+        if row is not None:
+            rows.append(row)
+
+    return rows
+
+
+def parse_page(text: str, part: str) -> list[Row]:
+    """Every data row on one of the generated Part pages.
+
+    The three Parts render to their own files now, so a page knows which Part it
+    is from the file it lives in rather than from a `## Part I:` heading. The
+    heading roles invert with that: the page title is `#`, and the sections —
+    what used to be `###` under a Part — are `##`, level with the page's own
+    Contents. So the Contents heading is the one `##` that is not a section.
+
+    `part` must be one of PART_I / PART_II / PART_III, and is an argument rather
+    than something read off the page because a Part title is prose that can be
+    reworded. Row.line is a line number *within this page*; data/overrides.json
+    keys off line numbers in the single original README, so nothing that cares
+    about those should be fed from here.
+    """
+    rows: list[Row] = []
+    section: str | None = None
+    is_pr_table = False
+
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        if line.startswith("## "):
+            name = line[3:].strip()
+            section = None if name == TOC_HEADING else name
             continue
-        if not re.fullmatch(r"\d{4}", cells[0]):
+        if not line.startswith("|"):
             continue
-        rows.append(Row(lineno, part, section, is_pr_table, cells))
+        if _is_header(line):
+            is_pr_table = split_cells(line)[1] == "PR"
+            continue
+        if _is_separator(line):
+            continue
+        row = _row(line, lineno, part, section, is_pr_table)
+        if row is not None:
+            rows.append(row)
 
     return rows
 

@@ -91,6 +91,13 @@ class Record:
 
 def load_readme_records(path: Path) -> list[Record]:
     rows = tables.parse_readme(path.read_text(encoding="utf-8"))
+    if not rows:
+        raise SystemExit(
+            f"{path} 里一行表格都没有。这个一次性迁移脚本要的是**手写原稿**："
+            "`git show main:README.md > /tmp/orig-readme.md`。"
+            "仓库里那份 README.md 现在是生成物，只剩标题、Taxonomy、目录、效果总览和页脚，"
+            "三张表已经拆到 agent-methods.md / system-domains.md / benchmarks.md 里了。"
+        )
     out: list[Record] = []
     for row in rows:
         year_s = row.get("Year")
@@ -1395,7 +1402,8 @@ def load_results(path: Path) -> tuple[list[dict], list[dict]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--xlsx", type=Path, default=DEFAULT_XLSX)
-    ap.add_argument("--readme", type=Path, default=ROOT / "README.md")
+    ap.add_argument("--readme", type=Path, default=ROOT / "README.md",
+                    help="手写原稿，不是仓库里那份生成物：git show main:README.md > /tmp/orig.md")
     ap.add_argument("--out", type=Path, default=ROOT)
     args = ap.parse_args()
 

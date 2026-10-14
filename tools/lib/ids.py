@@ -2,7 +2,7 @@
 
 IDs are minted once during migration and are immutable afterwards: fixing a
 typo in a title must never re-key an entry, because the id is what keeps the
-three README views, the results layer and outside `#anchor` links in sync.
+the three list views, the results layer and outside `#anchor` links in sync.
 """
 
 from __future__ import annotations

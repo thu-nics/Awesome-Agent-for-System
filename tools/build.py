@@ -1,22 +1,30 @@
 #!/usr/bin/env python3
-"""Render README.md from data/.
+"""Render the list pages from data/.
 
-The README is a build artifact now: `data/entries.jsonl` is the source of
-truth, and every table in it is a projection of that file. Hand-editing the
-README is the thing this script exists to make pointless — `--check` fails CI
-when the file on disk disagrees with what the data renders.
+The pages are build artifacts now: `data/entries.jsonl` is the source of truth,
+and every table on every page is a projection of that file. Hand-editing a page
+is the thing this script exists to make pointless — `--check` fails CI when a
+page on disk disagrees with what the data renders.
+
+Four pages come out of the one data set. The three Parts are 95% of the output,
+and a reader who wants Part II should not have to scroll past Part I to reach it:
+
+    README.md          masthead, Taxonomy, Contents, the effect figure, footer
+    agent-methods.md   Part I
+    system-domains.md  Part II
+    benchmarks.md      Part III
 
 Two modes, one code path:
 
-    python3 tools/build.py --write     # write README.md
+    python3 tools/build.py --write     # write all four pages
     python3 tools/build.py --check     # compare in memory, exit 1 on drift
 
 Determinism is a requirement, not a nicety: no clock, no set iteration, no
 reliance on JSON dict order. Every ordering below is an explicit sort key.
 
-The output is assembled as a list of blocks joined by blank lines, with the
-horizontal rules inserted by hand. Joining *every* block with `---` is the
-easy mistake here: it renders fine and quietly turns 3 rules into 25.
+Each page is assembled as a list of blocks joined by blank lines, with the
+horizontal rules inserted by hand. Joining *every* block with `---` is the easy
+mistake here: it renders fine and quietly turns 3 rules into 25.
 """
 
 from __future__ import annotations
@@ -32,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib import points as pointslib  # noqa: E402
+from lib import tables as tableslib  # noqa: E402
 from lib.slug import Slugger  # noqa: E402
 
 DATA = ROOT / "data"
@@ -40,6 +49,28 @@ OVERVIEW_FIGURE = "images/overview.png"
 RULE = "---"
 
 EFFECT_HEADING = "What Agents Have Achieved So Far"
+
+README_PAGE = "README.md"
+TITLE = "Awesome-Agent-for-System"
+
+# The pages, in the order a reader meets them. The filenames are literals and
+# not derived from the Part titles in taxonomy.json: a title is prose that gets
+# reworded, and every Contents link and every outside deep link points at these
+# names. The Part each page carries is the canonical constant from tables.py, so
+# filename-to-Part exists in exactly one place — hand-writing "Part I" here
+# instead of tableslib.PART_I would have roundtrip.py report a whole file as
+# having moved.
+PAGES = [
+    (README_PAGE, None),
+    ("agent-methods.md", tableslib.PART_I),
+    ("system-domains.md", tableslib.PART_II),
+    ("benchmarks.md", tableslib.PART_III),
+]
+
+# The only two README headings its Contents links to. The page's own Contents
+# heading and the tail sit in the plan too — they have to, or the anchor counts
+# would shift — but they are not navigation targets.
+README_LINKED = ("Taxonomy", EFFECT_HEADING)
 
 # How each `derivation` value turns a `metric_raw` cell into the number on the
 # y axis. The README does not print this breakdown — it is a table of how the
@@ -214,15 +245,15 @@ L1/L2 measure the **agent**; L3/L4 measure the **system**.
 
 **How to read the tables.**
 
-- **Part I** — subsection = an **agent facet**. A work is usually several at once, so it is listed under each of its facets and the rows do not add up to the number of works. The Tags column shows the other facets each row also carries.
-- **Part II** — subsection = the **system domain** being optimized; tags = the **optimization goals**. A special subsection lists **agent-landed PRs**: real pull requests merged into production OSS projects.
-- **Part III** — subsection = the **system domain** under test; tags = what the benchmark **measures**.
+- **Part I** ([agent-methods.md](agent-methods.md)) — subsection = an **agent facet**. A work is usually several at once, so it is listed under each of its facets and the rows do not add up to the number of works. The Tags column shows the other facets each row also carries.
+- **Part II** ([system-domains.md](system-domains.md)) — subsection = the **system domain** being optimized; tags = the **optimization goals**. A special subsection lists **agent-landed PRs**: real pull requests merged into production OSS projects.
+- **Part III** ([benchmarks.md](benchmarks.md)) — subsection = the **system domain** under test; tags = what the benchmark **measures**.
 
-Cross-view entries appear once per view but carry a single stable `id`, so the same work is recognizable across Part I, II and III."""
+Cross-view entries appear once per view but carry a single stable `id`, so the same work is recognizable across all three pages."""
 
 FOOTER = """## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) — in short: add one line to [`data/entries.jsonl`](data/entries.jsonl), run `python3 tools/build.py --write`, and open a PR containing both the data change and the regenerated README.
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) — in short: add one line to [`data/entries.jsonl`](data/entries.jsonl), run `python3 tools/build.py --write`, and open a PR containing both the data change and the regenerated pages.
 
 ## Star History
 
@@ -273,7 +304,7 @@ def render_header(entries: list[dict]) -> str:
         coverage = months[0].replace("-", "--")
     else:
         coverage = months[0].replace("-", "--") + "_to_" + months[-1].replace("-", "--")
-    return f"""# Awesome-Agent-for-System
+    return f"""# {TITLE}
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
 ![Entries](https://img.shields.io/badge/entries-{len(entries)}-blue)
@@ -289,54 +320,89 @@ def render_taxonomy(tax: dict) -> str:
     return TAXONOMY_LEAD.format(level_rows=rows)
 
 
-def heading_plan(tax: dict) -> list[tuple[int, str]]:
-    """Every heading the finished README carries, in document order.
+def page_plan(tax: dict, part: str | None) -> list[tuple[int, str]]:
+    """Every heading one page carries, in document order.
 
-    Two things need this list and they must agree. The Contents block links to
+    Two things need this list and they must agree. The Contents blocks link to
     some of these headings, and GitHub decides an anchor by counting repeats of
-    the heading *text* from the top of the document — so the same title gets a
-    different anchor depending on where it sits. Eight section names appear
-    under both Part II and Part III, which is exactly that case.
+    the heading *text* from the top of the **file** — so the same title gets a
+    different anchor depending on where it sits.
 
-    That makes this order load-bearing, and it is why headings the Contents
-    block never links to are in here too: `## Contents` itself, and the ones in
-    the tail. Leaving them out would shift every count after them.
+    That counter being per file is the reason this is now a plan per page rather
+    than one for the whole README. Eight section names appear under both Part II
+    and Part III; while both lived in one file, the Part III copies needed `-1`
+    suffixes. Apart, each page counts from zero and they get plain anchors.
+
+    Order is load-bearing all the same (the counting is positional), and it is
+    why headings a Contents block never links to are in here too: `Contents`
+    itself, and the ones in the tail. Leaving them out would shift every count
+    after them.
 
     It is also why build() re-derives the headings from the rendered text and
-    compares: this list is a second copy of something the document already
-    says, and a second copy is a thing that drifts.
+    compares: this list is a second copy of something the page already says, and
+    a second copy is a thing that drifts.
     """
-    plan: list[tuple[int, str]] = [(2, "Taxonomy"), (2, "Contents"), (2, EFFECT_HEADING)]
-    plan.append((2, tax["parts"]["I"]["title"]))
-    plan += [(3, f) for f in tax["vocabularies"]["facets"]]
-    for key in ("II", "III"):
-        plan.append((2, tax["parts"][key]["title"]))
-        plan += [(3, s["name"]) for s in tax["parts"][key]["sections"]]
-    plan += [(2, "Contributing"), (2, "Star History")]
-    return plan
+    if part is None:
+        # The masthead title is an `#`, so it is in the plan like any other
+        # heading. Nothing links to its anchor, but the plan has to be complete:
+        # a heading the page carries and the plan omits is exactly the drift
+        # check_headings() exists to catch.
+        return [(1, TITLE), (2, "Taxonomy"), (2, tableslib.TOC_HEADING),
+                (2, EFFECT_HEADING), (2, "Contributing"), (2, "Star History")]
+    # The Part pages invert the levels the single file used: the Part title is
+    # the page's `#`, and its sections are `##` — level with the Contents block.
+    if part == tableslib.PART_I:
+        sections = list(tax["vocabularies"]["facets"])
+    else:
+        sections = [s["name"] for s in tax["parts"][part]["sections"]]
+    return ([(1, tax["parts"][part]["title"]), (2, tableslib.TOC_HEADING)]
+            + [(2, name) for name in sections])
 
 
 def anchored(plan: list[tuple[int, str]]) -> list[tuple[int, str, str]]:
+    """Headings → (level, text, anchor). One Slugger per page, never shared.
+
+    Reusing one across pages would keep counting after the first page's repeats,
+    so `benchmarks.md` would inherit the `-1` suffixes that Part III only needed
+    while it shared a file with Part II — anchors that do not exist in it.
+    """
     slug = Slugger()
     return [(level, text, slug.slug(text)) for level, text in plan]
 
 
-def render_toc(tax: dict, anchors: list[tuple[int, str, str]]) -> str:
-    """The Contents block, from the same heading list the document uses.
+def render_readme_toc(tax: dict, anchors: dict[str, list[tuple[int, str, str]]]) -> str:
+    """README's Contents: two of its own headings, then the three Part pages.
 
-    Every `###` heading in the document sits under Part I, II or III — the
-    masthead, Taxonomy, the effect section and the tail have no subsections — so
-    the rule is just "link the four `##` headings that have content under them,
-    and every `###`", with the subsections indented one step.
+    A Part links to its *file* rather than to an anchor inside it — the reader
+    lands at the top of the page either way, and a bare filename cannot rot the
+    way a fragment can. Each section below it links into that page's anchors.
     """
-    linked = {EFFECT_HEADING, tax["parts"]["I"]["title"],
-              tax["parts"]["II"]["title"], tax["parts"]["III"]["title"]}
-    lines = ["## Contents", ""]
-    for level, text, anchor in anchors:
-        if level == 2 and text not in linked:
+    lines = [f"## {tableslib.TOC_HEADING}", ""]
+    for _level, text, anchor in anchors[README_PAGE]:
+        if text in README_LINKED:
+            lines.append(f"- [{text}](#{anchor})")
+    for filename, part in PAGES:
+        if part is None:
             continue
-        indent = "  " if level == 3 else ""
-        lines.append(f"{indent}- [{text}](#{anchor})")
+        lines.append(f"- [{tax['parts'][part]['title']}]({filename})")
+        for level, text, anchor in anchors[filename]:
+            if level != 2 or text == tableslib.TOC_HEADING:
+                continue
+            lines.append(f"  - [{text}]({filename}#{anchor})")
+    return "\n".join(lines)
+
+
+def render_page_toc(anchors: list[tuple[int, str, str]]) -> str:
+    """A Part page's own Contents, all of it in the same file.
+
+    Same-file anchors, so the fragments are bare. The page title is not listed:
+    it is the top of the file the reader is already on.
+    """
+    lines = [f"## {tableslib.TOC_HEADING}", ""]
+    for level, text, anchor in anchors:
+        if level != 2 or text == tableslib.TOC_HEADING:
+            continue
+        lines.append(f"- [{text}](#{anchor})")
     return "\n".join(lines)
 
 
@@ -381,7 +447,7 @@ Agents are already beating tuned human implementations on systems work. This fig
 
 **The results thin out as the scope widens.** {narrow} of the {len(plotted)} points target a single kernel — one operator, specifiable and verifiable in isolation — and only {distributed} reach a distributed system. Progress is densest exactly where the problem is smallest; the open question is no longer whether an agent can beat a human kernel, but how far up the stack that carries.
 
-Faded points were measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's defaults. Gray points are work the Part I tags do not reach: agent-landed pull requests, entries filed only under Part II or III, and work not yet cataloged below.{unknown_clause}
+Faded points were measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's defaults. Gray points are work the [Part I tags](agent-methods.md) do not reach: agent-landed pull requests, entries filed only under Part II or III, and work not yet in the catalog.{unknown_clause}
 
 **Every value is the authors' own.** Reported on their hardware, at their shapes, against a baseline of their own choosing — never the largest of several numbers they gave. This is a map of what has been claimed, not a benchmark."""
 
@@ -413,89 +479,143 @@ def _render_talks(entry: dict) -> str:
     return "\n".join(lines)
 
 
-def check_headings(text: str, plan: list[tuple[int, str]]) -> None:
-    """The rendered document's headings must be the ones the plan promised.
+def check_headings(text: str, plan: list[tuple[int, str]], page: str) -> None:
+    """The rendered page's headings must be the ones the plan promised.
 
-    heading_plan() exists so the Contents block can compute GitHub's anchors,
-    but it is a second copy of the document's own structure. If the two drift —
-    a section renamed in taxonomy.json, a Part added without a plan entry — the
+    page_plan() exists so the Contents blocks can compute GitHub's anchors, but
+    it is a second copy of the page's own structure. If the two drift — a
+    section renamed in taxonomy.json, a Part added without a plan entry — a
     Contents block silently links to anchors that do not exist. This turns that
     into a failure at build time.
+
+    The regex covers `#` as well as `##`/`###` because a Part page's title is an
+    `#`. The page name is in every message: there are four plans now, and
+    "heading 3 is wrong" would not say whose.
     """
     found = [(len(m.group(1)), m.group(2))
-             for m in re.finditer(r"^(#{2,3}) (.+)$", text, re.MULTILINE)]
+             for m in re.finditer(r"^(#{1,3}) (.+)$", text, re.MULTILINE)]
     if found != plan:
         for i, (a, b) in enumerate(zip(found, plan)):
             if a != b:
                 raise SystemExit(
-                    f"heading {i} is {a} in the rendered README but {b} in "
-                    "heading_plan(); the Contents anchors are computed from the "
-                    "plan, so they would point at the wrong headings."
+                    f"{page}: heading {i} is {a} on the page but {b} in its "
+                    "plan; the Contents anchors are computed from the plan, so "
+                    "they would point at the wrong headings."
                 )
         raise SystemExit(
-            f"the README has {len(found)} `##`/`###` headings and heading_plan() "
-            f"has {len(plan)}; the first {min(len(found), len(plan))} agree."
+            f"{page} has {len(found)} headings and its plan has {len(plan)}; "
+            f"the first {min(len(found), len(plan))} agree."
         )
 
 
-def build(tax: dict, entries: list[dict], results: list[dict]) -> str:
-    parts = tax["parts"]
-    anchors = anchored(heading_plan(tax))
-    blocks: list[str] = []
+def check_links(text: str, page: str,
+                anchors: dict[str, list[tuple[int, str, str]]]) -> None:
+    """Every Contents link must land on a heading that exists, self or cross-file.
 
-    blocks.append(render_header(entries))
-    blocks.append(render_taxonomy(tax))
-    blocks.append(RULE)
-    blocks.append(render_toc(tax, anchors))
-    blocks.append(RULE)
-    blocks.append(render_effect_section(tax, entries, results))
-    blocks.append(RULE)
+    GitHub degrades a fragment it cannot find *silently*: the reader arrives at
+    the top of the file and nothing says the anchor was wrong. Within one file
+    the links and the headings come from the same list, so they cannot drift —
+    but a link that names a *file* can name the wrong file, or a page that is
+    not one of ours at all. That is a new way to be wrong, so it gets a check.
 
-    p1 = parts["I"]
-    part1 = [e for e in entries if e.get("part1")]
-    blocks.append(
-        f"## {p1['title']}\n\n*{p1['blurb']}*\n\n"
-        f"**{len(part1)} works, "
-        f"{sum(len(e['part1'].get('facets') or []) for e in part1)} rows.**"
-    )
-    for facet in tax["vocabularies"]["facets"]:
-        rows = [e for e in part1 if facet in (e["part1"].get("facets") or [])]
-        blocks.append(f"### {facet}\n\n*{len(rows)} works*")
-        blocks.append(render_works_table(rows, "part1", "facets"))
+    Reads the emitted markdown back rather than the plan, the same way
+    check_headings does, so it can only pass if the links actually got written.
+    """
+    known = {name: {anchor for _level, _text, anchor in plan}
+             for name, plan in anchors.items()}
+    for target in re.findall(r"\]\(([^)]*)\)", text):
+        filename, _hash, fragment = target.partition("#")
+        if filename and not filename.endswith(".md"):
+            continue          # images, `data/` paths, external URLs
+        if filename and filename not in known:
+            continue          # CONTRIBUTING.md and friends, which we do not render
+        target_page = filename or page
+        if fragment and fragment not in known[target_page]:
+            raise SystemExit(
+                f"{page} links to `{target}`, but {target_page} has no heading "
+                "with that anchor — GitHub would drop the reader at the top of "
+                "the file without saying so."
+            )
 
-    p2 = parts["II"]
-    blocks.append(f"## {p2['title']}\n\n*{p2['blurb']}*")
-    for section in p2["sections"]:
-        blocks.append(f"### {section['name']}\n\n*{section['blurb']}*")
-        if section.get("kind") == "pr":
-            blocks.append(render_pr_table([e for e in entries if e.get("pr")]))
-            continue
-        rows = [
-            e for e in entries
-            if e.get("part2") and e["part2"].get("section") == section["name"]
-        ]
-        blocks.append(render_works_table(rows, "part2", "goals"))
-        folded = [_render_talks(e) for e in sort_entries(rows)]
-        folded = [f for f in folded if f]
-        if folded:
-            blocks.append("\n\n".join(folded))
 
-    blocks.append(RULE)
+def join_blocks(blocks: list[str]) -> str:
+    """Blocks joined by blank lines, blank ones dropped, one trailing newline."""
+    return "\n\n".join(b.strip("\n") for b in blocks if b.strip()).rstrip("\n") + "\n"
 
-    p3 = parts["III"]
-    blocks.append(f"## {p3['title']}\n\n*{p3['blurb']}*")
-    for section in p3["sections"]:
-        blocks.append(f"### {section['name']}\n\n*{section['blurb']}*")
-        rows = [e for e in entries if e.get("part3") and e["part3"].get("section") == section["name"]]
-        blocks.append(render_works_table(rows, "part3", "measures"))
 
-    blocks.append(RULE)
-    blocks.append(FOOTER)
+def build_readme(tax: dict, entries: list[dict], results: list[dict],
+                 anchors: dict[str, list[tuple[int, str, str]]]) -> str:
+    return join_blocks([
+        render_header(entries),
+        render_taxonomy(tax),
+        RULE,
+        render_readme_toc(tax, anchors),
+        RULE,
+        render_effect_section(tax, entries, results),
+        RULE,
+        FOOTER,
+    ])
 
-    text = "\n\n".join(b.strip("\n") for b in blocks if b.strip())
-    text = text.rstrip("\n") + "\n"
-    check_headings(text, heading_plan(tax))
-    return text
+
+def build_part(tax: dict, entries: list[dict], part: str,
+               anchors: list[tuple[int, str, str]]) -> str:
+    """One Part page. Part I keys off facets, Part II and III off their sections."""
+    p = tax["parts"][part]
+    blocks = [f"# {p['title']}\n\n*{p['blurb']}*"]
+
+    if part == tableslib.PART_I:
+        part1 = [e for e in entries if e.get("part1")]
+        blocks.append(
+            f"**{len(part1)} works, "
+            f"{sum(len(e['part1'].get('facets') or []) for e in part1)} rows.**"
+        )
+        blocks.append(render_page_toc(anchors))
+        for facet in tax["vocabularies"]["facets"]:
+            rows = [e for e in part1 if facet in (e["part1"].get("facets") or [])]
+            blocks.append(f"## {facet}\n\n*{len(rows)} works*")
+            blocks.append(render_works_table(rows, "part1", "facets"))
+    else:
+        blocks.append(render_page_toc(anchors))
+        view, tag_field = ("part2", "goals") if part == tableslib.PART_II else ("part3", "measures")
+        for section in p["sections"]:
+            blocks.append(f"## {section['name']}\n\n*{section['blurb']}*")
+            if section.get("kind") == "pr":
+                blocks.append(render_pr_table([e for e in entries if e.get("pr")]))
+                continue
+            rows = [e for e in entries
+                    if e.get(view) and e[view].get("section") == section["name"]]
+            blocks.append(render_works_table(rows, view, tag_field))
+            if part != tableslib.PART_II:
+                continue
+            # A rolled-up workshop row stands for a dozen talks; they fold away
+            # under it rather than burying the table.
+            folded = [f for f in (_render_talks(e) for e in sort_entries(rows)) if f]
+            if folded:
+                blocks.append("\n\n".join(folded))
+
+    blocks += [RULE, f"[← Back to the README]({README_PAGE})"]
+    return join_blocks(blocks)
+
+
+def build(tax: dict, entries: list[dict], results: list[dict]) -> list[tuple[str, str]]:
+    """All four pages in reading order, as (filename, markdown).
+
+    Each page gets its own heading plan and its own anchor numbering, and both
+    checks run per page: the plan against the rendered headings, and the emitted
+    links (which now cross files) against every page's anchors.
+    """
+    anchors = {name: anchored(page_plan(tax, part)) for name, part in PAGES}
+
+    pages: list[tuple[str, str]] = []
+    for name, part in PAGES:
+        if part is None:
+            text = build_readme(tax, entries, results, anchors)
+        else:
+            text = build_part(tax, entries, part, anchors[name])
+        check_headings(text, page_plan(tax, part), name)
+        check_links(text, name, anchors)
+        pages.append((name, text))
+    return pages
 
 
 # --- entry point -----------------------------------------------------------
@@ -504,10 +624,11 @@ def build(tax: dict, entries: list[dict], results: list[dict]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = ap.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true", help="写入 README.md")
+    mode.add_argument("--write", action="store_true", help="写入四个生成页面")
     mode.add_argument("--check", action="store_true", help="只比对，不一致则退出码 1")
     ap.add_argument("--data", type=Path, default=DATA)
-    ap.add_argument("--out", type=Path, default=ROOT / "README.md")
+    ap.add_argument("--out-dir", type=Path, default=ROOT,
+                    help="四个生成页面写到哪个目录（默认仓库根）")
     args = ap.parse_args()
 
     tax = json.loads((args.data / "taxonomy.json").read_text(encoding="utf-8"))
@@ -515,32 +636,44 @@ def main() -> int:
     results_path = args.data / "results.jsonl"
     results = load_jsonl(results_path) if results_path.exists() else []
 
-    text = build(tax, entries, results)
+    pages = build(tax, entries, results)
 
     if args.write:
-        args.out.write_text(text, encoding="utf-8")
-        print(f"写入 {args.out.name}：{len(entries)} 条目、{len(results)} 次测量、{len(text.splitlines())} 行")
+        for name, text in pages:
+            (args.out_dir / name).write_text(text, encoding="utf-8")
+        written = "、".join(f"{name} {len(text.splitlines())} 行" for name, text in pages)
+        print(f"写入 {len(pages)} 个页面：{len(entries)} 条目、{len(results)} 次测量；{written}")
         return 0
 
-    current = args.out.read_text(encoding="utf-8") if args.out.exists() else ""
-    if current == text:
-        print(f"{args.out.name} 与 data/ 一致")
+    drift: list[tuple[str, str, str]] = []
+    for name, text in pages:
+        path = args.out_dir / name
+        current = path.read_text(encoding="utf-8") if path.exists() else ""
+        if current != text:
+            drift.append((name, current, text))
+
+    if not drift:
+        print(f"{len(pages)} 个页面都与 data/ 一致：" + "、".join(n for n, _ in pages))
         return 0
 
     import difflib
 
-    diff = list(
-        difflib.unified_diff(
+    # The whole list goes first: this used to compare a single file, so a reader
+    # who skims the tail of the output has to be told every page that is stale,
+    # not just the last one diffed.
+    sys.stderr.write(f"{len(drift)}/{len(pages)} 个页面与 data/ 不一致："
+                     + "、".join(n for n, _, _ in drift) + "\n")
+    for name, current, text in drift:
+        diff = list(difflib.unified_diff(
             current.splitlines(), text.splitlines(),
-            fromfile=f"{args.out.name}（现状）", tofile=f"{args.out.name}（由 data/ 重算）",
+            fromfile=f"{name}（现状）", tofile=f"{name}（由 data/ 重算）",
             lineterm="", n=2,
-        )
-    )
-    head = diff[:400]
-    sys.stderr.write("\n".join(head) + "\n")
-    if len(diff) > len(head):
-        sys.stderr.write(f"...（另有 {len(diff) - len(head)} 行未显示）\n")
-    sys.stderr.write(f"\n{args.out.name} 与 data/ 不一致：共 {len(diff)} 行差异。\n")
+        ))
+        head = diff[:200]
+        sys.stderr.write("\n" + "\n".join(head) + "\n")
+        if len(diff) > len(head):
+            sys.stderr.write(f"...（另有 {len(diff) - len(head)} 行未显示）\n")
+        sys.stderr.write(f"\n{name}：共 {len(diff)} 行差异。\n")
     return 1
 
 

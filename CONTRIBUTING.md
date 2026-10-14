@@ -2,10 +2,11 @@
 
 Thanks for helping! The short version, for everyone:
 
-> **Don't edit `README.md`.** It is generated. Edit the data under `data/`, run
-> `python3 tools/build.py --write`, and open a PR that contains both the data
-> change and the regenerated README. CI (`.github/workflows/ci.yml`) rejects a
-> PR whose README disagrees with the data.
+> **Don't edit the generated pages** — `README.md`, `agent-methods.md`,
+> `system-domains.md`, `benchmarks.md`. All four are built from the data under
+> `data/`. Edit the data, run `python3 tools/build.py --write`, and open a PR
+> that contains both the data change and the regenerated pages. CI
+> (`.github/workflows/ci.yml`) rejects a PR whose pages disagree with the data.
 
 The rest of this file is in Chinese, because the people who have to follow it
 are the team that maintains the list.
@@ -23,11 +24,16 @@ are the team that maintains the list.
 | `data/taxonomy.json` | 受控词表：L1–L4、三套 tag、各小节顺序与简介 | — |
 | `data/config.json` | venue 规范化规则、链接黑名单、图的哈希 | — |
 | `data/overrides.json` | 迁移期的人工裁定记录（迁移冻结后可删） | — |
-| `README.md` | **生成物，不要手改** | — |
+| `README.md` | **生成物，不要手改**：标题、Taxonomy、目录、效果总览、页脚 | — |
+| `agent-methods.md` | **生成物，不要手改**：Part I，按 facet 分小节 | — |
+| `system-domains.md` | **生成物，不要手改**：Part II，按系统领域分小节 | — |
+| `benchmarks.md` | **生成物，不要手改**：Part III，按系统领域分小节 | — |
 | `images/overview.png` | 生成物，`tools/plot_overview.py` 画的（README 顶部、仓库简介下方） | — |
 | `images/efficiency-scatter.png` | 生成物，`tools/plot.py` 画的 | — |
 
-`README.md` 里三张表都由 `data/entries.jsonl` 渲染，**一个作品在三个视图里是同一个 `id`**，所以不会再出现两处写法不一致。
+四个生成页面里的三张表都由 `data/entries.jsonl` 渲染，**一个作品在三个视图里是同一个 `id`**，所以不会再出现两处写法不一致。
+
+三个 Part 各自成一个文件，README 只剩标题、Taxonomy、目录、效果总览和页脚，目录里每一节都直接跳进对应文件的锚点。拆开还有个附带好处：**GitHub 的重名锚点计数是按文件算的，不是按仓库**。Part II 和 Part III 有 8 个同名小节，从前挤在同一个 README 里时 Part III 那 8 个必须带 `-1` 后缀（`#kernel--operator-generation-1`），拆开后两边都是干净的首见锚点。改了小节名重新生成即可，不要手工去凑锚点。
 
 ## 加一个作品
 
@@ -78,8 +84,8 @@ are the team that maintains the list.
 4. **重新生成并检查：**
 
    ```bash
-   python3 tools/build.py --write    # 改 README.md
-   python3 tools/build.py --check    # 只校验，不一致就非零退出
+   python3 tools/build.py --write    # 重写那四个生成页面
+   python3 tools/build.py --check    # 只校验，任一页面不一致就非零退出并指名是哪个
    ```
 
 ## 加一次测量（效果图的数据）
@@ -111,7 +117,7 @@ are the team that maintains the list.
 ## 提交前
 
 ```bash
-python3 tools/build.py --check    # README 与 data/ 一致？（不需要任何第三方依赖）
+python3 tools/build.py --check    # 四个页面与 data/ 一致？（不需要任何第三方依赖）
 ```
 
 CI 只跑这一条。`tools/plot.py` 依赖 matplotlib，**故意不进 CI**——数据变了由人手工重画。
@@ -138,3 +144,12 @@ python3 tools/plot.py             # → images/efficiency-scatter.png（效果�
 ## 关于迁移期的东西
 
 `migration-review/` 是当初一次性迁移（xlsx + 旧 README → `data/`）产出的报告，用于人工复核，之后可以删。`data/overrides.json` 同理。迁移冻结后，`data/entries.jsonl` 与 `data/results.jsonl` 就是真源。
+
+其中唯一还值得跑的是 `tools/roundtrip.py`：它按标题比对「由 data/ 重算出的页面」和那份**手写原稿**，用来证明差异只来自有意变更。原稿必须显式传入——它不在仓库里，因为曾经有个叫做 `README.md` 的默认值，随着生成物覆盖同名文件而悄悄指向了别的东西：
+
+```bash
+git show main:README.md > /tmp/orig-readme.md
+python3 tools/roundtrip.py --original /tmp/orig-readme.md
+```
+
+它的「D. 小节/Part 归属变了」这一项**不是空的**：Part I 改成 8 个 facet 小节之后，那些条目的归属本来就会从 `('I','')` 变成 `('I', <facet>)`。要看的是它有没有**变多**，不是它空不空。
