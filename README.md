@@ -1,7 +1,7 @@
 # Awesome-Agent-for-System
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-![Entries](https://img.shields.io/badge/entries-316-blue)
+![Entries](https://img.shields.io/badge/entries-320-blue)
 ![Coverage](https://img.shields.io/badge/covers-2022--10_to_2026--11-green)
 
 > A curated list of papers, blogs, code and benchmarks on **LLM Agents for computer systems** — agents that optimize, generate, operate and evolve systems (kernels, compilers, OS, databases, networks, chips, LLM infra), and systems that are (re)designed to be agent-native.
@@ -442,10 +442,13 @@ Faded points were measured against something other than a tuned human implementa
 | 2026 | Agentic AI for 5G/6G Networks: A Tutorial and Survey | arXiv | EURECOM | `L2` | `Engineering Efficiency` `Correctness & Reliability` | [paper](https://arxiv.org/abs/2607.16066) |
 | 2026 | AgenticOps in Practice: Turn Intent into Action with Agentic Workflows | Cisco Live US 2026 | Cisco | `L2` | `Engineering Efficiency` | [blog](https://blogs.cisco.com/networking/cisco-live-2026-las-vegas-explore-ai-and-automation-across-the-network) |
 | 2026 | Cisco Live EMEA 2026 | Cisco Live EMEA 2026 | — | `L2` `L3` | `Engineering Efficiency` `Agent-Friendliness` `Correctness & Reliability` | [blog](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/BRKOPS-1437.pdf) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/BRKOPS-3822.pdf) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/CISCOU-1368.pdf) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/DEVNET-3481.pdf) |
+| 2026 | Elastispec: Formalizing Enterprise Firewall Management with Informal and Elastic Specifications | SIGCOMM | Purdue University | `L2` | `Correctness & Reliability` `Engineering Efficiency` | [paper](https://doi.org/10.1145/3789240.3829191) · [code](https://github.com/Purdue-ISL/Elastispec) |
 | 2026 | EYWA: Automating Model Based Testing using LLMs | NSDI | UCLA / Microsoft Research | `L2` | `Correctness & Reliability` `Engineering Efficiency` | [paper](https://arxiv.org/abs/2312.06875) · [code](https://github.com/microsoft/Model_Based_Testing_Using_LLMs) |
 | 2026 | First International Workshop on Agentic and Decentralized Coordination for Softwarized Networks | ADeCoS 2026 | — | `L2` `L3` | `Engineering Efficiency` `Task Effectiveness` | [blog](https://adecos-netsoft.com/) |
 | 2026 | From Prompt to Provisioning: Mastering Natural Language Network Automation | Cisco Live US 2026 | Cisco | `L2` `L3` | `Engineering Efficiency` | [blog](https://blogs.cisco.com/networking/cisco-live-2026-las-vegas-explore-ai-and-automation-across-the-network) |
 | 2026 | IteRate: Autonomous AI Synthesis of In-Kernel eBPF Wi-Fi Rate Control Algorithms | arXiv | MIT CSAIL | `L2` `L3` | `Runtime Efficiency` | [paper](https://arxiv.org/abs/2605.02542) |
+| 2026 | Networked Agent Memory and Causality Representation: Experiences towards Interpretable Cloud-Scale Root-Causing | SIGCOMM | Tsinghua University / Alibaba Cloud / Nanjing University / Zhongguancun Laboratory | `L2` | `Engineering Efficiency` `Correctness & Reliability` | [paper](https://doi.org/10.1145/3789240.3829145) · [paper](https://conferences.sigcomm.org/sigcomm/2026/program/papers/) |
+| 2026 | RepLLM: Toward Automatically Reproducing Network Research Results | SIGCOMM | Xiamen University / Yealink / Beijing University of Posts and Telecommunications / Shanghai Jiao Tong University / Tsinghua University | `L2` | `Engineering Efficiency` | [paper](https://arxiv.org/abs/2509.21074) · [paper](https://conferences.sigcomm.org/sigcomm/2026/program/papers/) |
 | 2026 | The 3rd Workshop on Networks for AI Computing | SIGCOMM | University of Maryland / Princeton University / Duke University | `L2` | `Correctness & Reliability` `Runtime Efficiency` | [blog](https://conferences.sigcomm.org/sigcomm/2026/naic/) |
 | 2025 | AI Reasoning for Wireless Communications and Networking: A Survey and Perspectives | arXiv | — | `L1` `L2` | `Engineering Efficiency` `Runtime Efficiency` | [paper](https://arxiv.org/abs/2509.09193) |
 | 2025 | ALLSTaR: Automated LLM-Driven Scheduler Generation and Testing for Intent-Based RAN | arXiv | Northeastern University Institute for the Wireless Internet of Things | `L2` `L3` | `Runtime Efficiency` `Task Effectiveness` | [paper](https://arxiv.org/abs/2505.18389) |
@@ -644,6 +647,7 @@ Faded points were measured against something other than a tuned human implementa
 | 2026 | A Survey of Agentic AI and Cybersecurity: Challenges, Opportunities and Use-case Prototypes | arXiv | Tennessee Tech University / University of Nebraska Omaha / Purdue University | `L2` | `Safety & Security` `Engineering Efficiency` | [paper](https://arxiv.org/abs/2601.05293) |
 | 2026 | A Survey of LLM-Driven Penetration Testing: Taxonomy, Co-Evolution, and Open Challenges | arXiv | — | `L2` | `Safety & Security` `Engineering Efficiency` | [paper](https://arxiv.org/abs/2607.02605) |
 | 2026 | Beyond Superficial Tests: Adversarial Refinement for Reliable Property-Based Testing | ACL (Findings) | State Key Laboratory of Complex and Critical Software Environment, Beihang University / Hangzhou Innovation Institute of Beihang University | `L1` | `Correctness & Reliability` `Safety & Security` `Engineering Efficiency` | [paper](https://aclanthology.org/2026.findings-acl.683/) · [code](https://github.com/T90REAL/PROBE) |
+| 2026 | State-Aware Fuzzing of JavaScript Engines with LLM-Guided Instrumentation | SOSP | Hong Kong University of Science and Technology / VX Research Limited / Singapore Management University | `L2` | `Safety & Security` `Correctness & Reliability` | [paper](https://arxiv.org/abs/2609.24550) · [paper](https://doi.org/10.1145/3830418.3843900) |
 
 ### General Software Engineering
 
