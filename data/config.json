@@ -1,4 +1,4 @@
 {
   "_comment": "The one piece of build state that is not a JSONL row: the hash of the data/results.jsonl that images/efficiency-scatter.png was drawn from, written by tools/plot.py. Nothing compares it yet; it records which inputs produced the committed figure, so a figure that looks stale can be traced back to the run that made it. The venue-normalization rules that used to live here were read only by the one-time migration script and were removed with it.",
-  "figure_source_sha256": "6d1fa77b43b3426224805696625adaaf6c7869d3d8802f4f7cc790ed1e4fb2d1"
+  "figure_source_sha256": "fc7b1e9f8e3acba6a6e148573406582c61c95d2a2031926031ee0b6e0916bd67"
 }
