@@ -39,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
-from lib import ids, points as pointslib  # noqa: E402
+from lib import points as pointslib  # noqa: E402
 
 import matplotlib  # noqa: E402
 

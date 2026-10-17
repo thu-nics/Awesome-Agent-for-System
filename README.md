@@ -88,6 +88,4 @@ Faded points were measured against something other than a tuned human implementa
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) — in short: add one line to [`data/entries.jsonl`](data/entries.jsonl), run `python3 tools/build.py --write`, and open a PR containing both the data change and the regenerated pages.
 
-## Star History
-
 If you find this list useful, please consider giving it a ⭐.

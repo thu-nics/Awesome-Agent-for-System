@@ -51,8 +51,7 @@ def entry_index(entries: list[dict]) -> tuple[dict[str, dict], dict[str, dict]]:
 
     The second index is a fallback for measurements whose `entry_id` is empty —
     results drafted before their entry was merged into the catalog. It is an
-    exact match on a normalized title, the same rule tools/migrate.py uses to
-    attach a measurement to a work, never a fuzzy ratio.
+    exact match on a normalized title, never a fuzzy ratio.
     """
     by_id = {e["id"]: e for e in entries}
     by_name: dict[str, dict] = {}

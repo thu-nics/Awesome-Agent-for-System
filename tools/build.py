@@ -40,7 +40,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib import points as pointslib  # noqa: E402
-from lib import tables as tableslib  # noqa: E402
 from lib.slug import Slugger  # noqa: E402
 
 DATA = ROOT / "data"
@@ -53,18 +52,26 @@ EFFECT_HEADING = "What Agents Have Achieved So Far"
 README_PAGE = "README.md"
 TITLE = "Awesome-Agent-for-System"
 
+# The keys `taxonomy.json` uses for the three Parts. They are also the values
+# the pages carry, so this is the one place a filename becomes a Part.
+PART_I = "I"
+PART_II = "II"
+PART_III = "III"
+
+# The heading of a page's own table of contents. On the Part pages it sits at
+# the same level as the sections, so anything that walks headings has to be
+# able to tell it apart from one.
+TOC_HEADING = "Contents"
+
 # The pages, in the order a reader meets them. The filenames are literals and
 # not derived from the Part titles in taxonomy.json: a title is prose that gets
 # reworded, and every Contents link and every outside deep link points at these
-# names. The Part each page carries is the canonical constant from tables.py, so
-# filename-to-Part exists in exactly one place — hand-writing "Part I" here
-# instead of tableslib.PART_I would have roundtrip.py report a whole file as
-# having moved.
+# names.
 PAGES = [
     (README_PAGE, None),
-    ("agent-methods.md", tableslib.PART_I),
-    ("system-domains.md", tableslib.PART_II),
-    ("benchmarks.md", tableslib.PART_III),
+    ("agent-methods.md", PART_I),
+    ("system-domains.md", PART_II),
+    ("benchmarks.md", PART_III),
 ]
 
 # The only two README headings its Contents links to. The page's own Contents
@@ -255,8 +262,6 @@ FOOTER = """## Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) — in short: add one line to [`data/entries.jsonl`](data/entries.jsonl), run `python3 tools/build.py --write`, and open a PR containing both the data change and the regenerated pages.
 
-## Star History
-
 If you find this list useful, please consider giving it a ⭐."""
 
 
@@ -275,8 +280,8 @@ def render_header(entries: list[dict]) -> str:
     column is a real datetime, but a third of its rows fall on the 1st of a
     month, i.e. the day is a placeholder typed by someone who only knew the
     month; the rest of the column is not a date at all (`2026年07月`, `2025.9`,
-    ranges like `2026-05-22 to 2026-05-23`). `migrate.py` resolves all of these
-    to `YYYY-MM`. A day-precision badge would be inventing the digits.
+    ranges like `2026-05-22 to 2026-05-23`). The one-time migration resolved all
+    of these to `YYYY-MM`. A day-precision badge would be inventing the digits.
 
     The upper bound in particular is not "today". It is the latest *scheduled*
     venue in the data, which can be a future date — the closing end of the span
@@ -347,15 +352,15 @@ def page_plan(tax: dict, part: str | None) -> list[tuple[int, str]]:
         # heading. Nothing links to its anchor, but the plan has to be complete:
         # a heading the page carries and the plan omits is exactly the drift
         # check_headings() exists to catch.
-        return [(1, TITLE), (2, "Taxonomy"), (2, tableslib.TOC_HEADING),
-                (2, EFFECT_HEADING), (2, "Contributing"), (2, "Star History")]
+        return [(1, TITLE), (2, "Taxonomy"), (2, TOC_HEADING),
+                (2, EFFECT_HEADING), (2, "Contributing")]
     # The Part pages invert the levels the single file used: the Part title is
     # the page's `#`, and its sections are `##` — level with the Contents block.
-    if part == tableslib.PART_I:
+    if part == PART_I:
         sections = list(tax["vocabularies"]["facets"])
     else:
         sections = [s["name"] for s in tax["parts"][part]["sections"]]
-    return ([(1, tax["parts"][part]["title"]), (2, tableslib.TOC_HEADING)]
+    return ([(1, tax["parts"][part]["title"]), (2, TOC_HEADING)]
             + [(2, name) for name in sections])
 
 
@@ -377,7 +382,7 @@ def render_readme_toc(tax: dict, anchors: dict[str, list[tuple[int, str, str]]])
     lands at the top of the page either way, and a bare filename cannot rot the
     way a fragment can. Each section below it links into that page's anchors.
     """
-    lines = [f"## {tableslib.TOC_HEADING}", ""]
+    lines = [f"## {TOC_HEADING}", ""]
     for _level, text, anchor in anchors[README_PAGE]:
         if text in README_LINKED:
             lines.append(f"- [{text}](#{anchor})")
@@ -386,7 +391,7 @@ def render_readme_toc(tax: dict, anchors: dict[str, list[tuple[int, str, str]]])
             continue
         lines.append(f"- [{tax['parts'][part]['title']}]({filename})")
         for level, text, anchor in anchors[filename]:
-            if level != 2 or text == tableslib.TOC_HEADING:
+            if level != 2 or text == TOC_HEADING:
                 continue
             lines.append(f"  - [{text}]({filename}#{anchor})")
     return "\n".join(lines)
@@ -398,9 +403,9 @@ def render_page_toc(anchors: list[tuple[int, str, str]]) -> str:
     Same-file anchors, so the fragments are bare. The page title is not listed:
     it is the top of the file the reader is already on.
     """
-    lines = [f"## {tableslib.TOC_HEADING}", ""]
+    lines = [f"## {TOC_HEADING}", ""]
     for level, text, anchor in anchors:
-        if level != 2 or text == tableslib.TOC_HEADING:
+        if level != 2 or text == TOC_HEADING:
             continue
         lines.append(f"- [{text}](#{anchor})")
     return "\n".join(lines)
@@ -563,7 +568,7 @@ def build_part(tax: dict, entries: list[dict], part: str,
     p = tax["parts"][part]
     blocks = [f"# {p['title']}\n\n*{p['blurb']}*"]
 
-    if part == tableslib.PART_I:
+    if part == PART_I:
         part1 = [e for e in entries if e.get("part1")]
         blocks.append(
             f"**{len(part1)} works, "
@@ -576,7 +581,7 @@ def build_part(tax: dict, entries: list[dict], part: str,
             blocks.append(render_works_table(rows, "part1", "facets"))
     else:
         blocks.append(render_page_toc(anchors))
-        view, tag_field = ("part2", "goals") if part == tableslib.PART_II else ("part3", "measures")
+        view, tag_field = ("part2", "goals") if part == PART_II else ("part3", "measures")
         for section in p["sections"]:
             blocks.append(f"## {section['name']}\n\n*{section['blurb']}*")
             if section.get("kind") == "pr":
@@ -585,7 +590,7 @@ def build_part(tax: dict, entries: list[dict], part: str,
             rows = [e for e in entries
                     if e.get(view) and e[view].get("section") == section["name"]]
             blocks.append(render_works_table(rows, view, tag_field))
-            if part != tableslib.PART_II:
+            if part != PART_II:
                 continue
             # A rolled-up workshop row stands for a dozen talks; they fold away
             # under it rather than burying the table.

@@ -22,8 +22,7 @@ are the team that maintains the list.
 | `data/entries.jsonl` | **真源**：目录 | 一个**作品** |
 | `data/results.jsonl` | 真源：测量层（效果图的数据） | 一次**测量** |
 | `data/taxonomy.json` | 受控词表：L1–L4、三套 tag、各小节顺序与简介 | — |
-| `data/config.json` | venue 规范化规则、链接黑名单、图的哈希 | — |
-| `data/overrides.json` | 迁移期的人工裁定记录（迁移冻结后可删） | — |
+| `data/config.json` | 效果图对应的 `results.jsonl` 哈希（`tools/plot.py` 写） | — |
 | `README.md` | **生成物，不要手改**：标题、Taxonomy、目录、效果总览、页脚 | — |
 | `agent-methods.md` | **生成物，不要手改**：Part I，按 facet 分小节 | — |
 | `system-domains.md` | **生成物，不要手改**：Part II，按系统领域分小节 | — |
@@ -117,10 +116,11 @@ are the team that maintains the list.
 ## 提交前
 
 ```bash
-python3 tools/build.py --check    # 四个页面与 data/ 一致？（不需要任何第三方依赖）
+python3 tools/validate.py         # data/ 本身合不合法？词表、id 唯一、视图引用、测量层不变式
+python3 tools/build.py --check    # 四个页面与 data/ 一致？（两件都不需要第三方依赖）
 ```
 
-CI 只跑这一条。`tools/plot.py` 依赖 matplotlib，**故意不进 CI**——数据变了由人手工重画。
+CI 跑这两条。`tools/plot.py` 依赖 matplotlib，**故意不进 CI**——数据变了由人手工重画。
 
 两张图都是手工重画的，改完数据记得各跑一次：
 
@@ -135,21 +135,14 @@ python3 tools/plot.py             # → images/efficiency-scatter.png（效果�
 
 以下都还没有，别照着想当然地用：
 
-- **`tools/validate.py` 不存在。** 计划里的 schema / 词表 / 不变式校验还没写，所以 `build.py --check` 只能证明「README 和 data/ 一致」，**不能**证明数据本身合法（比如 `levels` 写错、tag 不在词表里、锚点重复，现在都不会被拦下）。
+- **没有 schema 文件。** `tools/validate.py` 里的规则就是 schema，改词表要记得同时看它一眼。
 - **`tools/from_row.py` 不存在。** 「粘一行 Excel → 合法 JSONL」的小工具没写，手工录入的 `id` 得自己按上表推。
 - **没有 PR 模板**，也没有 `LICENSE`。
 - 图的哈希目前只是**记录**：`figure_source_sha256` 会写进 `data/config.json`，但没有东西去比对它。
 - Part I 的 facet 词表盖不到全部条目：效果图上有 24 个点是灰色，原因写在图的脚注和 README 的口径说明里（10 个 agent-landed PR、7 个只列在 Part II/III 的条目、7 个还没并入目录的测量）。给这些条目补 `facets` 是数据活，不是绘图活；**没有把握就别硬贴标签**，灰色本身就是在说「缺分类」。
 
-## 关于迁移期的东西
+## 关于迁移期
 
-`migration-review/` 是当初一次性迁移（xlsx + 旧 README → `data/`）产出的报告，用于人工复核，之后可以删。`data/overrides.json` 同理。迁移冻结后，`data/entries.jsonl` 与 `data/results.jsonl` 就是真源。
+`data/` 是从一份 xlsx 汇总表加手写 README 一次性迁移来的。迁移已经结束，相关工具与复核产物（`tools/migrate.py`、`tools/roundtrip.py`、`data/overrides.json`、`migration-review/`）已从仓库删除；需要查细节时它们在 git 历史里。从现在起 `data/entries.jsonl` 与 `data/results.jsonl` 就是真源，按上面「加一个作品 / 加一次测量」维护即可。
 
-其中唯一还值得跑的是 `tools/roundtrip.py`：它按标题比对「由 data/ 重算出的页面」和那份**手写原稿**，用来证明差异只来自有意变更。原稿必须显式传入——它不在仓库里，因为曾经有个叫做 `README.md` 的默认值，随着生成物覆盖同名文件而悄悄指向了别的东西：
-
-```bash
-git show main:README.md > /tmp/orig-readme.md
-python3 tools/roundtrip.py --original /tmp/orig-readme.md
-```
-
-它的「D. 小节/Part 归属变了」这一项**不是空的**：Part I 改成 8 个 facet 小节之后，那些条目的归属本来就会从 `('I','')` 变成 `('I', <facet>)`。要看的是它有没有**变多**，不是它空不空。
+那次迁移的核验结论留在这里，免得以后有人以为没验过：拆分后三个 Part 页面合计 700 个数据行，与拆分前的单文件 README 逐行同序、每个单元格完全一致；`roundtrip.py` 报告的四类差异在改动前后逐条相同。
