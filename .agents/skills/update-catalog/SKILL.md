@@ -1,9 +1,9 @@
 ---
 name: update-catalog
-description: Add or revise catalog entries and measurement data in Awesome-Agent-for-System, then regenerate README.md and any affected figures. Use for maintaining this repository's literature, benchmark, and agent-landed PR listings.
+description: Add or revise catalog entries and measurement data in Awesome-Agent-for-System, then regenerate the published pages and any affected figures. Use for maintaining this repository's literature, benchmark, and agent-landed PR listings.
 ---
 
-# Update the Catalog and README
+# Update the Catalog and Pages
 
 Maintain the structured data as the source of truth and regenerate the public catalog. Run all commands below from the repository root, three directories above this skill folder.
 
@@ -13,15 +13,16 @@ Read [CONTRIBUTING.md](../../../CONTRIBUTING.md), [data/taxonomy.json](../../../
 
 | File | Role |
 |---|---|
-| `data/entries.jsonl` | One record per work, shared across all README views |
+| `data/entries.jsonl` | One record per work, shared across all catalog views |
 | `data/results.jsonl` | One record per measurement, linked to a work by `entry_id` |
 | `data/taxonomy.json` | Allowed levels, tags, section names, ordering, and descriptions |
-| `data/config.json` | Venue normalization rules, link denylist, and scatter-figure source hash |
-| `tools/build.py` | README renderer; also contains fixed introductory and explanatory prose |
+| `data/config.json` | Scatter-figure source hash, written by `tools/plot.py` |
+| `tools/build.py` | Renderer for the four pages; also contains fixed introductory and explanatory prose |
+| `tools/validate.py` | Schema and invariant checks over `data/` (vocabularies, ID uniqueness, view references, measurement invariants) |
 | `tools/plot_overview.py` | Catalog overview figure renderer |
 | `tools/plot.py` | Measurement scatter figure renderer |
 
-Do not hand-edit generated README tables or images. `tools/migrate.py`, `data/overrides.json`, and `migration-review/` belong to the historical migration; do not rerun migration for routine catalog maintenance. The build does not fetch new papers or refresh metadata from the web.
+Do not hand-edit the generated pages (`README.md`, `agent-methods.md`, `system-domains.md`, `benchmarks.md`) or images. The one-time migration tooling and its review artifacts are no longer in the working tree; routine catalog maintenance edits `data/` and regenerates the pages. The build does not fetch new papers or refresh metadata from the web.
 
 ## Update catalog records
 
@@ -47,11 +48,11 @@ A work can belong to several views using one record. Use `null` for an unused vi
 
 - The Org column renders only `institutions`. Keep author and speaker names in `authors` or `talks[].speakers`; never put them in `institutions`. `org_raw` is legacy migration metadata and is not rendered. When correcting a mixed raw cell, move verified affiliations into `institutions`, preserve identifiable people in `authors`, and clear `org_raw`. Use affiliations at the time of the work, not a person's current employer or a workshop sponsor. If no affiliation can be verified, leave `institutions` empty so Org displays an em dash.
 - Use only `L1`–`L4` and the corresponding vocabularies in `taxonomy.json`. Keep `facets`, `goals`, and `measures` separate; choose up to three supported Part I facets rather than filling every possible tag.
-- Match Part II and Part III section names exactly to their respective taxonomy sections. A misspelled section can silently hide a record from the README. For a PR, use the existing Agent-Landed PRs record structure, including a nonempty `pr` block.
-- Link `kind` is `paper`, `blog`, or `code`. Use `tools/lib/ids.py::link_source()` for source classification when needed, and respect the configured link denylist. The build does not automatically normalize or validate these fields.
+- Match Part II and Part III section names exactly to their respective taxonomy sections. A misspelled section can silently hide a record from the pages; `tools/validate.py` catches it. For a PR, use the existing Agent-Landed PRs record structure, including a nonempty `pr` block.
+- Link `kind` is `paper`, `blog`, or `code`. Use `tools/lib/ids.py::link_source()` for source classification when needed. The build does not automatically normalize these fields; `tools/validate.py` checks the vocabulary and recomputes `provenance` from `links`.
 - Classify links by their actual destination, not just their workbook column or host. GitHub repositories are `code`; a verified paper or technical-report PDF hosted on GitHub can be `paper`, preferably using a verified direct PDF URL instead of a blob preview. Conference indexes, project homepages, and slides are not papers or code repositories. Check the target title as well as HTTP availability; a successful response can still be the wrong work. Access denials, bot checks, or timeouts alone do not prove a link is incorrect.
 - Add a taxonomy category only when the requested work requires it. When adding a facet, inspect `FACET_COLORS` in `tools/plot.py` so its plotted color is handled deliberately.
-- README rows sort by descending year, then case-insensitive title, then ID. Do not rearrange JSONL records just to change display order.
+- Table rows sort by descending year, then case-insensitive title, then ID. Do not rearrange JSONL records just to change display order.
 
 ## Update measurements when requested
 
@@ -68,7 +69,7 @@ Read the measurement section of `CONTRIBUTING.md` and comparable `results.jsonl`
 
 ## Regenerate affected artifacts
 
-Generate the README after data edits:
+Regenerate the four pages after data edits:
 
 ```bash
 python3 tools/build.py --write
@@ -84,20 +85,21 @@ python3 tools/plot_overview.py
 python3 tools/plot.py
 ```
 
-The README build uses only the Python standard library. Plotting requires `matplotlib`; use an available project environment, or install it in an appropriate environment if needed. `plot.py` also updates `figure_source_sha256` in `data/config.json`. Neither CI nor the build checks whether the images are stale, and that hash alone does not cover all figure inputs. Inspect regenerated images for clipping, missing labels, and unexpected points.
+The page build uses only the Python standard library. Plotting requires `matplotlib`; use an available project environment, or install it in an appropriate environment if needed. `plot.py` also updates `figure_source_sha256` in `data/config.json`. Neither CI nor the build checks whether the images are stale, and that hash alone does not cover all figure inputs. Inspect regenerated images for clipping, missing labels, and unexpected points.
 
 ## Verify and deliver
 
 ```bash
+python3 tools/validate.py
 python3 tools/build.py --check
 python3 -m unittest discover -s tools -p 'test_*.py'
 git diff --check
 git diff --stat
-git diff -- data/ README.md
+git diff -- data/ README.md agent-methods.md system-domains.md benchmarks.md
 ```
 
-`--check` proves that README matches the current data and performs limited render-time checks; it is not schema validation or source verification. There is currently no `tools/validate.py` or `tools/from_row.py`.
+`tools/validate.py` checks the data itself: vocabularies, ID uniqueness, view references, provenance, and the measurement invariants. `--check` proves that all four pages match the current data and performs limited render-time checks; neither one verifies sources. `tools/from_row.py` does not exist.
 
-For changed records, explicitly check ID uniqueness, level/tag membership, exact section membership, link structure, measurement references, and selected-measurement uniqueness as applicable. Confirm that affected entries appear in every intended README view. Distinguish pre-existing data problems from issues introduced by the requested edit; avoid unrelated cleanup.
+For changed records, confirm that affected entries appear in every intended view. Distinguish pre-existing data problems from issues introduced by the requested edit; avoid unrelated cleanup.
 
-Leave the data edits, generated README, affected images, and updated figure hash together as a reviewable change. Summarize which works or measurements changed, which artifacts were regenerated, and which checks passed. Report any unresolved evidence or rendering limitation. Commit, push, or open a PR only when the user requests that action.
+Leave the data edits, regenerated pages, affected images, and updated figure hash together as a reviewable change. Summarize which works or measurements changed, which artifacts were regenerated, and which checks passed. Report any unresolved evidence or rendering limitation. Commit, push, or open a PR only when the user requests that action.
