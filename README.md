@@ -76,7 +76,7 @@ Cross-view entries appear once per view but carry a single stable `id`, so the s
 
 Agents are already beating tuned human implementations on systems work. This figure maps where. Horizontal position is the **scope** a method works at, narrowest on the left; vertical position is its **speedup over human SOTA** on a log scale. The dashed line at `1.0×` is human SOTA itself, so a point above it beat the best human-written implementation it was compared against.
 
-**The results thin out as the scope widens.** 25 of the 47 points target a single kernel — one operator, specifiable and verifiable in isolation — and only 5 reach a distributed system. Progress is densest exactly where the problem is smallest; the open question is no longer whether an agent can beat a human kernel, but how far up the stack that carries.
+**The results thin out as the scope widens.** 25 of the 45 points target a single kernel — one operator, specifiable and verifiable in isolation — and only 3 reach a distributed system. Progress is densest exactly where the problem is smallest; the open question is no longer whether an agent can beat a human kernel, but how far up the stack that carries.
 
 Faded points were measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's defaults. Gray points are work the [Part I tags](agent-methods.md) do not reach: agent-landed pull requests, entries filed only under Part II or III, and work not yet in the catalog.
 

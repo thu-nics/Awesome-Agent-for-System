@@ -64,9 +64,9 @@
 | Year | Work | Venue | Org | Level | Tags | Links |
 |---|---|---|---|---|---|---|
 | 2026 | InferenceBench: A Benchmark for Open-Ended LLM Inference Optimization by AI Agents | arXiv | Tübingen AI Center | `L2` | `Efficiency & Performance` `End-to-End Tasks` | [paper](https://arxiv.org/pdf/2607.20468) · [blog](https://inferencebench.ai/) · [code](https://github.com/aisa-group/InferenceBench) |
+| 2026 | Optimizing PyTorch Inference with LLM-Based Multi-Agent Systems | MLSys (also arXiv) | Northwestern University / Lawrence Berkeley National Laboratory | `L2` | `Efficiency & Performance` | [paper](https://arxiv.org/abs/2511.16964) · [code](https://github.com/pike-project/pike) |
 | 2026 | PithTrain: A Compact and Agent-Native MoE Training System | arXiv | CMU | `L4` | `Efficiency & Performance` `End-to-End Tasks` | [paper](https://arxiv.org/abs/2605.31463) · [blog](https://blog.mlc.ai/2026/06/01/pithtrain-compact-agent-native-moe-training-system) · [code](https://github.com/mlc-ai/ate-bench) · [code](https://github.com/mlc-ai/pith-train) |
 | 2026 | VibeServe: Can AI Agents Build Bespoke LLM Serving Systems? | ICML 2026 DL4C (also arXiv) | University of Washington | `L2` `L4` | `End-to-End Tasks` `Code Generation` | [paper](https://arxiv.org/abs/2605.06068) · [blog](https://dl4c.github.io/papers/) · [paper](https://arxiv.org/pdf/2605.06068) · [blog](https://syfi.cs.washington.edu/blog/2026-05-12-introducing-vibeserve/) · [code](https://github.com/uw-syfi/vibesys) |
-| 2025 | Optimizing PyTorch Inference with LLM-Based Multi-Agent Systems | MLSys | Northwestern University / Lawrence Berkeley National Laboratory | `L2` | `Efficiency & Performance` | [paper](https://arxiv.org/abs/2511.16964) · [code](https://github.com/pike-project/pike) |
 
 ## Hardware & Chip Design
 
