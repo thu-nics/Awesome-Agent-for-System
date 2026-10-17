@@ -137,7 +137,7 @@ python3 tools/plot.py             # → images/efficiency-scatter.png（效果�
 
 - **没有 schema 文件。** `tools/validate.py` 里的规则就是 schema，改词表要记得同时看它一眼。
 - **`tools/from_row.py` 不存在。** 「粘一行 Excel → 合法 JSONL」的小工具没写，手工录入的 `id` 得自己按上表推。
-- **没有 PR 模板**，也没有 `LICENSE`。
+- **没有 PR 模板**。
 - 图的哈希目前只是**记录**：`figure_source_sha256` 会写进 `data/config.json`，但没有东西去比对它。
 - Part I 的 facet 词表盖不到全部条目：效果图上有 24 个点是灰色，原因写在图的脚注和 README 的口径说明里（10 个 agent-landed PR、7 个只列在 Part II/III 的条目、7 个还没并入目录的测量）。给这些条目补 `facets` 是数据活，不是绘图活；**没有把握就别硬贴标签**，灰色本身就是在说「缺分类」。
 
