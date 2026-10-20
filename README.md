@@ -1,7 +1,7 @@
 # Awesome-Agent-for-System
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-![Entries](https://img.shields.io/badge/entries-320-blue)
+![Entries](https://img.shields.io/badge/entries-325-blue)
 ![Coverage](https://img.shields.io/badge/covers-2022--10_to_2026--11-green)
 
 > A curated list of papers, blogs, code and benchmarks on **LLM Agents for computer systems** — agents that optimize, generate, operate and evolve systems (kernels, compilers, OS, databases, networks, chips, LLM infra), and systems that are (re)designed to be agent-native.
