@@ -2,7 +2,7 @@
 
 *What is optimized: the agent itself — its search & selection strategy, context, memory, skills, multi-agent coordination, and training. Subsections are the facets; a work usually carries several, so it appears under each of them.*
 
-**176 works, 381 rows.**
+**181 works, 395 rows.**
 
 ## Contents
 
@@ -85,7 +85,7 @@
 
 ## Search & Evolution
 
-*62 works*
+*64 works*
 
 | Year | Work | Venue | Org | Level | Tags | Links |
 |---|---|---|---|---|---|---|
@@ -101,11 +101,13 @@
 | 2026 | Auto-kernel：Autoresearch-Style MoE Optimization | MLSys | — | `L2` | `Search & Evolution` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/Insider-MoE-Full-Agent.pdf) · [code](https://github.com/MayankSuthar1/mlsys_2026_contest) |
 | 2026 | AutoPass: Evidence-Guided LLM Agents for Compiler Performance Tuning | arXiv | Shaanxi Normal University / Northwest University / University of Leeds | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` | [paper](https://arxiv.org/abs/2606.20373) |
 | 2026 | Ave: Guiding Agentic GPU Optimization Using Data-Flow Invariants | arXiv | CausalFlow / HKUST / Tsinghua University / Stanford University / UCAS / UC Riverside | `L2` | `Domain-Specific Agents` `Search & Evolution` | [paper](https://arxiv.org/abs/2604.18616) |
+| 2026 | CAKE: Compiler-Agent Co-Design for Frontier Kernel Evolution | arXiv | NVIDIA / Carnegie Mellon University | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2608.12629) |
 | 2026 | DeepSeek-V3 Fused MoE — a BitsEvolve Case Study | MLSys | Datadog | `L2` | `Search & Evolution` `Memory, Skills & Knowledge` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/KernelEvolve_MoE_AgentAssisted.pdf) · [blog](https://www.datadoghq.com/blog/engineering/self-optimizing-system/) · [code](https://github.com/QasimKhan5d/fused-moe) |
 | 2026 | ECCO: Evidence-Driven Causal Reasoning for Compiler Optimization | arXiv | ISCAS / UCAS / Hangzhou Institute for Advanced Study, UCAS | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` | [paper](https://arxiv.org/abs/2602.00087) · [code](https://github.com/Hanglianghong/ECCO-Evidence-Driven-Causal-Reasoning-for-Compiler-Optimization) |
 | 2026 | EvoX | Tech Report | UCB Sky | `L1` | `Search & Evolution` | [blog](https://skydiscover-ai.github.io/blog-evox.html) |
 | 2026 | Hands-On with CHIA at MICRO 2026 | MICRO | UC Berkeley | `L2` `L3` `L4` | `Search & Evolution` `Domain-Specific Agents` | [blog](https://chialoops.ai/blog/chia-micro-2026-tutorial/) · [blog](https://microarch.org/micro59/submit/workshops.php) |
 | 2026 | IteRate: Autonomous AI Synthesis of In-Kernel eBPF Wi-Fi Rate Control Algorithms | arXiv | MIT CSAIL | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` | [paper](https://arxiv.org/abs/2605.02542) |
+| 2026 | JetStream: Generating Verified Query Accelerators for Existing Database Systems | arXiv | MIT CSAIL | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2610.20527) · [paper](https://arxiv.org/abs/2608.22476) |
 | 2026 | Kernel-Smith: A Unified Recipe for Evolutionary Kernel Optimization | ICML 2026 DL4C | — | `L2` | `Search & Evolution` `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2603.28342) · [blog](https://dl4c.github.io/papers/) |
 | 2026 | LiteCoOp: Lightweight Multi-LLM Shared-Tree Reasoning for Model-Serving Compiler Optimizations | arXiv | UC San Diego ACT Lab | `L2` `L3` | `Search & Evolution` `Domain-Specific Agents` | [paper](https://arxiv.org/abs/2602.01935) · [code](https://github.com/he-actlab/LiteCoOp) |
 | 2026 | Magellan: Autonomous Discovery of Novel Compiler Optimization Heuristics with AlphaEvolve | arXiv | Google / Google DeepMind / Cornell University | `L2` `L3` | `Search & Evolution` `Domain-Specific Agents` | [paper](https://arxiv.org/abs/2601.21096) |
@@ -154,7 +156,7 @@
 
 ## Context Engineering & Harness
 
-*47 works*
+*49 works*
 
 | Year | Work | Venue | Org | Level | Tags | Links |
 |---|---|---|---|---|---|---|
@@ -173,6 +175,8 @@
 | 2026 | Custom CUDA Kernel Agent Skills | Blog | HuggingFace | `L2` `L3` | `Memory, Skills & Knowledge` `Domain-Specific Agents` `Context Engineering & Harness` | [blog](https://huggingface.co/blog/custom-cuda-kernels-agent-skills) · [code](https://github.com/huggingface/kernels) · [blog](https://huggingface.co/docs/kernels/builder/agents-guide) |
 | 2026 | Developing GPU Kernels with Agentic Loops / Kernel Develop Agents（KDA） | MLSys | MIT HAN Lab | `L2` | `Context Engineering & Harness` `Memory, Skills & Knowledge` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/HANLabKernelMafia_FullAgent.pdf) · [code](https://github.com/mit-han-lab/mlsys2026-flashinfer-contest) · [code](https://github.com/mit-han-lab/mlsys2026-flashinfer-contest-solution) · [code](https://github.com/NVlabs/kda) |
 | 2026 | Efficient DeepSeek Sparse Attention Kernels | MLSys | Northwestern University | `L2` | `Context Engineering & Harness` `Verification & Evaluation` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/Dogacel_DSA_AgentAssisted.pdf) · [code](https://github.com/Dogacel/DeepSeek-Sparse-Attention-Kernels) |
+| 2026 | EviRCA: Decoupling Evidence Extraction from Reasoning for Microservice Root-Cause Analysis | arXiv | Zhejiang University / China Telecom Cloud Computing Corporation | `L2` `L3` | `Domain-Specific Agents` `Context Engineering & Harness` | [paper](https://arxiv.org/abs/2609.19825) · [code](https://github.com/yuhao541/EviRCA) |
+| 2026 | FlashVector: Agent for Hierarchical Model Serving Stack Optimization | arXiv | Stanford University / Unity | `L2` `L3` | `Domain-Specific Agents` `Context Engineering & Harness` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2609.17391) |
 | 2026 | From Vibe Coding to Silicon: Engineering Agentic Systems for Hardware Design | DAC | — | `L2` | `Domain-Specific Agents` `Context Engineering & Harness` | [blog](https://63dac.conference-program.com/?post_type=page&p=16&id=TUT102&sess=sess193) |
 | 2026 | Fused MoE for DeepSeek-V3 on B200；Joint Optimization of Top-K Indexer and Sparse Attention | MLSys | — | `L2` | `Context Engineering & Harness` `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/TeamWombat_MoE_AgentAssisted.pdf) · [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/TeamWombat_DSA_AgentAssisted.pdf) · [blog](https://www.linkedin.com/posts/ykirpichev_mlsys2026-flashinfer-nvidia-activity-7464713161401597952-JL5i) · [code](https://github.com/cheshire/flashinfer-challenge) · [code](https://github.com/ykirpichev/dsa_topk_indexer_fp8_h64_d128_topk2048_ps64) · [code](https://github.com/ykirpichev/dsa_sparse_attention_h16_ckv512_kpe64_topk2048_ps64) |
 | 2026 | Harness Engineering for LLM-Driven GPU Kernel Generation | MLSys | Baidu Inc. | `L2` | `Context Engineering & Harness` `Multi-Agent Systems` `Domain-Specific Agents` | [paper](https://www.arxiv.org/abs/2607.17979) · [blog](https://syhya.github.io/posts/2026-05-18-flashinfer-contest/) · [code](https://github.com/syhya/mlsys26-flashinfer-contest) |
@@ -208,13 +212,14 @@
 
 ## Memory, Skills & Knowledge
 
-*23 works*
+*24 works*
 
 | Year | Work | Venue | Org | Level | Tags | Links |
 |---|---|---|---|---|---|---|
 | 2026 | 3rd International Workshop on Data Management Opportunities in Bringing Agents with Graph Data (Agents+Graphs) | VLDB | — | `L2` `L3` | `Domain-Specific Agents` `Memory, Skills & Knowledge` | [blog](https://vldb.org/2026/workshops.html) · [blog](https://seucoin.github.io/workshop/ag2026/) |
 | 2026 | AccelOpt: A Self-Improving LLM Agentic System for AI Accelerator Kernel Optimization | MLSys 2026 (also ISCA 2026 Architecture 2.0 Workshop) | Stanford University / Amazon Web Services / University of Toronto | `L2` | `Search & Evolution` `Memory, Skills & Knowledge` `Domain-Specific Agents` | [paper](https://arxiv.org/abs/2511.15915) · [code](https://github.com/zhang677/AccelOpt) · [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/) |
 | 2026 | Architecture 2.0: Workshop on Agentic AI for Computing Systems Design | ISCA | — | `L2` `L3` `L4` | `Multi-Agent Systems` `Search & Evolution` `Domain-Specific Agents` `General Agent Capability` `Context Engineering & Harness` `Memory, Skills & Knowledge` | [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/) |
+| 2026 | ATTUNE: Agentic Throughput Tuning for LLM Training | arXiv | Amazon | `L2` `L3` | `Domain-Specific Agents` `Memory, Skills & Knowledge` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2610.17528) · [code](https://github.com/amazon-science/attune) |
 | 2026 | Custom CUDA Kernel Agent Skills | Blog | HuggingFace | `L2` `L3` | `Memory, Skills & Knowledge` `Domain-Specific Agents` `Context Engineering & Harness` | [blog](https://huggingface.co/blog/custom-cuda-kernels-agent-skills) · [code](https://github.com/huggingface/kernels) · [blog](https://huggingface.co/docs/kernels/builder/agents-guide) |
 | 2026 | DeepSeek-V3 Fused MoE — a BitsEvolve Case Study | MLSys | Datadog | `L2` | `Search & Evolution` `Memory, Skills & Knowledge` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/KernelEvolve_MoE_AgentAssisted.pdf) · [blog](https://www.datadoghq.com/blog/engineering/self-optimizing-system/) · [code](https://github.com/QasimKhan5d/fused-moe) |
 | 2026 | Developing GPU Kernels with Agentic Loops / Kernel Develop Agents（KDA） | MLSys | MIT HAN Lab | `L2` | `Context Engineering & Harness` `Memory, Skills & Knowledge` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/HANLabKernelMafia_FullAgent.pdf) · [code](https://github.com/mit-han-lab/mlsys2026-flashinfer-contest) · [code](https://github.com/mit-han-lab/mlsys2026-flashinfer-contest-solution) · [code](https://github.com/NVlabs/kda) |
@@ -238,7 +243,7 @@
 
 ## Verification & Evaluation
 
-*40 works*
+*44 works*
 
 | Year | Work | Venue | Org | Level | Tags | Links |
 |---|---|---|---|---|---|---|
@@ -247,14 +252,18 @@
 | 2026 | AI Systems Summer School 2026: Agentic AI for AI Infra | Agentic4Systems Summer School | — | `L2` `L3` `L4` | `Multi-Agent Systems` `Context Engineering & Harness` `Verification & Evaluation` `Domain-Specific Agents` `Search & Evolution` `General Agent Capability` | [blog](https://www.llm4eda.org/en/) |
 | 2026 | AI-Driven Accelerator Programming with LLMLift and Autocomp | ASPLOS | UC Berkeley | `L2` `L3` | `Verification & Evaluation` `Search & Evolution` `Domain-Specific Agents` | [blog](https://www.asplos-conference.org/asplos2026/workshops-and-tutorials.html) · [code](https://github.com/ucb-bar/autocomp) · [blog](https://charleshong3.github.io/research/asplos2026-tutorial/) |
 | 2026 | Archer: Towards Agentic Review for Compiler Optimizations | arXiv | Chinese University of Hong Kong | `L2` `L3` | `Verification & Evaluation` `Domain-Specific Agents` | [paper](https://arxiv.org/abs/2607.01808) · [code](https://github.com/cuhk-s3/Archer) |
+| 2026 | ATTUNE: Agentic Throughput Tuning for LLM Training | arXiv | Amazon | `L2` `L3` | `Domain-Specific Agents` `Memory, Skills & Knowledge` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2610.17528) · [code](https://github.com/amazon-science/attune) |
 | 2026 | Auto GPU Kernel：Autonomous Kernel Discovery for DSA | MLSys | Northwestern University | `L2` | `Search & Evolution` `Verification & Evaluation` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/Dogacel_DSA_FullAgent.pdf) · [code](https://github.com/Dogacel/auto-gpu-kernel) |
+| 2026 | CAKE: Compiler-Agent Co-Design for Frontier Kernel Evolution | arXiv | NVIDIA / Carnegie Mellon University | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2608.12629) |
 | 2026 | Can Coding Agents Implement Missed Compiler Optimizations? Evaluating LLM Agents on LLVM Peephole Optimizations | arXiv | University of Waterloo | `L2` `L3` | `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2607.02684) |
 | 2026 | Developing AI Agents for IT Automation Tasks with ITBench | AAAI 2026 Tutorial and Lab Forum | IBM Research | `L2` `L3` | `Domain-Specific Agents` `Verification & Evaluation` | [blog](https://aaai.org/conference/aaai/aaai-26/tutorial-and-lab-forum/) · [code](https://github.com/itbench-hub/ITBench-Tutorials) |
 | 2026 | Efficient DeepSeek Sparse Attention Kernels | MLSys | Northwestern University | `L2` | `Context Engineering & Harness` `Verification & Evaluation` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/Dogacel_DSA_AgentAssisted.pdf) · [code](https://github.com/Dogacel/DeepSeek-Sparse-Attention-Kernels) |
 | 2026 | Evidence-Driven LLM Agent for C-to-Synthesizable-C Conversion and Verification | arXiv | Shenzhen Belon Technology | `L1` `L2` `L3` | `Verification & Evaluation` `Domain-Specific Agents` | [paper](https://arxiv.org/abs/2606.28409) |
+| 2026 | FlashVector: Agent for Hierarchical Model Serving Stack Optimization | arXiv | Stanford University / Unity | `L2` `L3` | `Domain-Specific Agents` `Context Engineering & Harness` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2609.17391) |
 | 2026 | Fused MoE for DeepSeek-V3 on B200；Joint Optimization of Top-K Indexer and Sparse Attention | MLSys | — | `L2` | `Context Engineering & Harness` `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/TeamWombat_MoE_AgentAssisted.pdf) · [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/TeamWombat_DSA_AgentAssisted.pdf) · [blog](https://www.linkedin.com/posts/ykirpichev_mlsys2026-flashinfer-nvidia-activity-7464713161401597952-JL5i) · [code](https://github.com/cheshire/flashinfer-challenge) · [code](https://github.com/ykirpichev/dsa_topk_indexer_fp8_h64_d128_topk2048_ps64) · [code](https://github.com/ykirpichev/dsa_sparse_attention_h16_ckv512_kpe64_topk2048_ps64) |
 | 2026 | GREAT (gen-AI Red-Team Evaluation of Microelectronics Assurance and Trust) | DAC | — | `L2` | `Domain-Specific Agents` `Multi-Agent Systems` `Verification & Evaluation` | [blog](https://63dac.conference-program.com/?post_type=page&p=16&id=WKSHP104&sess=sess198) |
 | 2026 | Inference Performance Tuning with AI Agents | AMD Advancing AI 2026 | AMD | `L2` | `Domain-Specific Agents` `Context Engineering & Harness` `Verification & Evaluation` | [blog](https://www.amd.com/en/corporate/events/advancing-ai/sessions-catalog/inference-performance-tuning-with-ai-agents.html) |
+| 2026 | JetStream: Generating Verified Query Accelerators for Existing Database Systems | arXiv | MIT CSAIL | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2610.20527) · [paper](https://arxiv.org/abs/2608.22476) |
 | 2026 | kAgent: An execution-guided crash resolution agent for the Linux kernel | ICML 2026 DL4C | Columbia University / Google / Google DeepMind | `L2` | `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2504.20412) · [blog](https://dl4c.github.io/papers/) |
 | 2026 | KBootRepair: Automated LLM Guided Repair of Linux Kernel Boot Failures | Thesis | University of Central Florida | `L2` `L3` | `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://stars.library.ucf.edu/hut2024/502/) |
 | 2026 | Kernel-Smith: A Unified Recipe for Evolutionary Kernel Optimization | ICML 2026 DL4C | — | `L2` | `Search & Evolution` `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2603.28342) · [blog](https://dl4c.github.io/papers/) |
@@ -285,7 +294,7 @@
 
 ## Domain-Specific Agents
 
-*141 works*
+*146 works*
 
 | Year | Work | Venue | Org | Level | Tags | Links |
 |---|---|---|---|---|---|---|
@@ -307,12 +316,14 @@
 | 2026 | Architecture 2.0: Workshop on Agentic AI for Computing Systems Design | ISCA | — | `L2` `L3` `L4` | `Multi-Agent Systems` `Search & Evolution` `Domain-Specific Agents` `General Agent Capability` `Context Engineering & Harness` `Memory, Skills & Knowledge` | [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/) |
 | 2026 | Architecture 2.0: Workshop on AI for Computing Systems Design | ASPLOS | — | `L2` `L3` `L4` | `Domain-Specific Agents` | [blog](https://www.asplos-conference.org/asplos2026/workshops-and-tutorials.html) · [blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/) |
 | 2026 | ASPLOS 26 Arch 2 Workshop | ASPLOS | — | `L2` | `Multi-Agent Systems` `Domain-Specific Agents` `Search & Evolution` | [blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/) |
+| 2026 | ATTUNE: Agentic Throughput Tuning for LLM Training | arXiv | Amazon | `L2` `L3` | `Domain-Specific Agents` `Memory, Skills & Knowledge` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2610.17528) · [code](https://github.com/amazon-science/attune) |
 | 2026 | Auto GPU Kernel：Autonomous Kernel Discovery for DSA | MLSys | Northwestern University | `L2` | `Search & Evolution` `Verification & Evaluation` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/Dogacel_DSA_FullAgent.pdf) · [code](https://github.com/Dogacel/auto-gpu-kernel) |
 | 2026 | Auto-kernel：Autoresearch-Style MoE Optimization | MLSys | — | `L2` | `Search & Evolution` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/Insider-MoE-Full-Agent.pdf) · [code](https://github.com/MayankSuthar1/mlsys_2026_contest) |
 | 2026 | AutoPass: Evidence-Guided LLM Agents for Compiler Performance Tuning | arXiv | Shaanxi Normal University / Northwest University / University of Leeds | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` | [paper](https://arxiv.org/abs/2606.20373) |
 | 2026 | Ave: Guiding Agentic GPU Optimization Using Data-Flow Invariants | arXiv | CausalFlow / HKUST / Tsinghua University / Stanford University / UCAS / UC Riverside | `L2` | `Domain-Specific Agents` `Search & Evolution` | [paper](https://arxiv.org/abs/2604.18616) |
 | 2026 | Batch Inference Load-Balancing with Persistent KV-Split Swizzle | MLSys | — | `L2` | `Context Engineering & Harness` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/Cong-DSA-Agent-Assisted.pdf) · [code](https://github.com/luongthecong123/learn-cutedsl/tree/main/fused_kernel) |
 | 2026 | Bi-Directional Synergy: A Tutorial on Hardware Design for Agentic AI and Agentic AI for Hardware Design | ASP-DAC | The Hong Kong University of Science and Technology / NVIDIA Research | `L2` `L4` | `Domain-Specific Agents` | [paper](https://www.aspdac.com/aspdac2026/archive/pdf/T4.pdf) · [blog](https://www.aspdac.com/aspdac2026/tutorial/) |
+| 2026 | CAKE: Compiler-Agent Co-Design for Frontier Kernel Evolution | arXiv | NVIDIA / Carnegie Mellon University | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2608.12629) |
 | 2026 | Can Coding Agents Implement Missed Compiler Optimizations? Evaluating LLM Agents on LLVM Peephole Optimizations | arXiv | University of Waterloo | `L2` `L3` | `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2607.02684) |
 | 2026 | Cisco Live EMEA 2026 | Cisco Live EMEA 2026 | — | `L2` `L3` | `Domain-Specific Agents` `Context Engineering & Harness` | [blog](https://blogs.cisco.com/developer/cisco-live-emea-2026-developer-guide) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/BRKOPS-1437.pdf) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/BRKOPS-3822.pdf) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/CISCOU-1368.pdf) · [blog](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/DEVNET-3481.pdf) |
 | 2026 | Cloud Engineer's AI Toolkit: Agents & GKE | Google Cloud Developer Workshops | Google Cloud | `L2` `L3` | `Domain-Specific Agents` `Context Engineering & Harness` | [blog](https://cloud.google.com/blog/topics/developers-practitioners/cloud-engineers-ai-toolkit-sign-up-now-for-a-developer-workshop-near-you) |
@@ -326,7 +337,9 @@
 | 2026 | ECCO: Evidence-Driven Causal Reasoning for Compiler Optimization | arXiv | ISCAS / UCAS / Hangzhou Institute for Advanced Study, UCAS | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` | [paper](https://arxiv.org/abs/2602.00087) · [code](https://github.com/Hanglianghong/ECCO-Evidence-Driven-Causal-Reasoning-for-Compiler-Optimization) |
 | 2026 | Efficient DeepSeek Sparse Attention Kernels | MLSys | Northwestern University | `L2` | `Context Engineering & Harness` `Verification & Evaluation` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/Dogacel_DSA_AgentAssisted.pdf) · [code](https://github.com/Dogacel/DeepSeek-Sparse-Attention-Kernels) |
 | 2026 | Evidence-Driven LLM Agent for C-to-Synthesizable-C Conversion and Verification | arXiv | Shenzhen Belon Technology | `L1` `L2` `L3` | `Verification & Evaluation` `Domain-Specific Agents` | [paper](https://arxiv.org/abs/2606.28409) |
+| 2026 | EviRCA: Decoupling Evidence Extraction from Reasoning for Microservice Root-Cause Analysis | arXiv | Zhejiang University / China Telecom Cloud Computing Corporation | `L2` `L3` | `Domain-Specific Agents` `Context Engineering & Harness` | [paper](https://arxiv.org/abs/2609.19825) · [code](https://github.com/yuhao541/EviRCA) |
 | 2026 | First International Workshop on Agentic and Decentralized Coordination for Softwarized Networks | ADeCoS 2026 | — | `L2` `L3` | `Multi-Agent Systems` `Domain-Specific Agents` | [blog](https://adecos-netsoft.com/) |
+| 2026 | FlashVector: Agent for Hierarchical Model Serving Stack Optimization | arXiv | Stanford University / Unity | `L2` `L3` | `Domain-Specific Agents` `Context Engineering & Harness` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2609.17391) |
 | 2026 | From Prompt to Provisioning: Mastering Natural Language Network Automation | Cisco Live US 2026 | Cisco | `L2` `L3` | `Domain-Specific Agents` | [blog](https://blogs.cisco.com/networking/cisco-live-2026-las-vegas-explore-ai-and-automation-across-the-network) |
 | 2026 | From Vibe Coding to Silicon: Engineering Agentic Systems for Hardware Design | DAC | — | `L2` | `Domain-Specific Agents` `Context Engineering & Harness` | [blog](https://63dac.conference-program.com/?post_type=page&p=16&id=TUT102&sess=sess193) |
 | 2026 | Full-Agent Kernel Generation for FlashInfer @ MLSys 2026 | MLSys | Baidu Inc. | `L2` | `Multi-Agent Systems` `Memory, Skills & Knowledge` `Domain-Specific Agents` | [paper](https://raw.githubusercontent.com/flashinfer-ai/mlsys26-contest/main/writeups/LLM-CUDA_FullAgent.pdf) · [blog](https://syhya.github.io/posts/2026-05-18-flashinfer-contest/) · [code](https://github.com/syhya/mlsys26-flashinfer-contest) |
@@ -339,6 +352,7 @@
 | 2026 | Inference Performance Tuning with AI Agents | AMD Advancing AI 2026 | AMD | `L2` | `Domain-Specific Agents` `Context Engineering & Harness` `Verification & Evaluation` | [blog](https://www.amd.com/en/corporate/events/advancing-ai/sessions-catalog/inference-performance-tuning-with-ai-agents.html) |
 | 2026 | Intelligent Chip Design with Agentic AI EDA | ASP-DAC | Cadence | `L2` | `Domain-Specific Agents` | [blog](https://www.aspdac.com/aspdac2026/program/program-abstract.html) |
 | 2026 | IteRate: Autonomous AI Synthesis of In-Kernel eBPF Wi-Fi Rate Control Algorithms | arXiv | MIT CSAIL | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` | [paper](https://arxiv.org/abs/2605.02542) |
+| 2026 | JetStream: Generating Verified Query Accelerators for Existing Database Systems | arXiv | MIT CSAIL | `L2` `L3` | `Domain-Specific Agents` `Search & Evolution` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2610.20527) · [paper](https://arxiv.org/abs/2608.22476) |
 | 2026 | KADC 2026 | KADC 2026 | — | `L2` `L3` `L4` | `Domain-Specific Agents` `Memory, Skills & Knowledge` `Context Engineering & Harness` `General Agent Capability` | [blog](https://www.mindspore.cn/news/zh/2026-5-26) · [blog](https://www.openeuler.org/zh/news/20260525-KADC%202026/20260526-KADC%202026.html) |
 | 2026 | kAgent: An execution-guided crash resolution agent for the Linux kernel | ICML 2026 DL4C | Columbia University / Google / Google DeepMind | `L2` | `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://arxiv.org/abs/2504.20412) · [blog](https://dl4c.github.io/papers/) |
 | 2026 | KBootRepair: Automated LLM Guided Repair of Linux Kernel Boot Failures | Thesis | University of Central Florida | `L2` `L3` | `Domain-Specific Agents` `Verification & Evaluation` | [paper](https://stars.library.ucf.edu/hut2024/502/) |
