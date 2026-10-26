@@ -1,7 +1,7 @@
 # Awesome-Agent-for-System
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-![Entries](https://img.shields.io/badge/entries-330-blue)
+![Entries](https://img.shields.io/badge/entries-335-blue)
 ![Coverage](https://img.shields.io/badge/covers-2022--10_to_2026--11-green)
 
 > A curated list of papers, blogs, code and benchmarks on **LLM Agents for computer systems** — agents that optimize, generate, operate and evolve systems (kernels, compilers, OS, databases, networks, chips, LLM infra), and systems that are (re)designed to be agent-native.
@@ -61,6 +61,7 @@ Cross-view entries appear once per view but carry a single stable `id`, so the s
 - [Part III: Benchmarks](benchmarks.md)
   - [Kernel & Operator Generation](benchmarks.md#kernel--operator-generation)
   - [Database & Data Systems](benchmarks.md#database--data-systems)
+  - [Networking](benchmarks.md#networking)
   - [Cloud & Cluster Operations](benchmarks.md#cloud--cluster-operations)
   - [LLM Serving, Training & Agent Infra](benchmarks.md#llm-serving-training--agent-infra)
   - [Hardware & Chip Design](benchmarks.md#hardware--chip-design)
