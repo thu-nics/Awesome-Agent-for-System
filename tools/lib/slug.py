@@ -1,8 +1,8 @@
 """GitHub heading anchors, reproduced closely enough to be linkable.
 
-The README's `## Contents` block and every outside `#some-heading` link depend
+The `Contents` block on each page and every outside `#some-heading` link depend
 on GitHub's own slug rules, so the generator has to produce the same string
-GitHub will. Getting this wrong is silent: the README still renders, the anchor
+GitHub will. Getting this wrong is silent: the page still renders, the anchor
 just goes nowhere.
 
 Rules, in order:
@@ -14,9 +14,14 @@ Rules, in order:
 3. spaces become hyphens;
 4. on collision, append `-1`, `-2`, … to the second and later occurrences.
 
-The duplicate counting is over the *whole document*, not per section, because
-that is what GitHub does: "Kernel & Operator Generation" appears under both
-Part II and Part III, so the Part III one is `#kernel--operator-generation-1`.
+The duplicate counting is over the whole *file* — not per section, and not
+across files either, because GitHub resets it for each document. One Slugger per
+page, never shared between pages, or a page inherits suffixes that belong to
+another one's repeats.
+
+That reset is why splitting the Parts into their own files retired the `-1`
+suffixes this module used to have to produce: "Kernel & Operator Generation" is
+a first occurrence in both system-domains.md and benchmarks.md.
 """
 
 from __future__ import annotations

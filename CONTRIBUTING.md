@@ -2,10 +2,11 @@
 
 Thanks for helping! The short version, for everyone:
 
-> **Don't edit `README.md`.** It is generated. Edit the data under `data/`, run
-> `python3 tools/build.py --write`, and open a PR that contains both the data
-> change and the regenerated README. CI (`.github/workflows/ci.yml`) rejects a
-> PR whose README disagrees with the data.
+> **Don't edit the generated pages** — `README.md`, `agent-methods.md`,
+> `system-domains.md`, `benchmarks.md`. All four are built from the data under
+> `data/`. Edit the data, run `python3 tools/build.py --write`, and open a PR
+> that contains both the data change and the regenerated pages. CI
+> (`.github/workflows/ci.yml`) rejects a PR whose pages disagree with the data.
 
 The rest of this file is in Chinese, because the people who have to follow it
 are the team that maintains the list.
@@ -21,13 +22,17 @@ are the team that maintains the list.
 | `data/entries.jsonl` | **真源**：目录 | 一个**作品** |
 | `data/results.jsonl` | 真源：测量层（效果图的数据） | 一次**测量** |
 | `data/taxonomy.json` | 受控词表：L1–L4、三套 tag、各小节顺序与简介 | — |
-| `data/config.json` | venue 规范化规则、链接黑名单、图的哈希 | — |
-| `data/overrides.json` | 迁移期的人工裁定记录（迁移冻结后可删） | — |
-| `README.md` | **生成物，不要手改** | — |
+| `data/config.json` | 效果图对应的 `results.jsonl` 哈希（`tools/plot.py` 写） | — |
+| `README.md` | **生成物，不要手改**：标题、Taxonomy、目录、效果总览、页脚 | — |
+| `agent-methods.md` | **生成物，不要手改**：Part I，按 facet 分小节 | — |
+| `system-domains.md` | **生成物，不要手改**：Part II，按系统领域分小节 | — |
+| `benchmarks.md` | **生成物，不要手改**：Part III，按系统领域分小节 | — |
 | `images/overview.png` | 生成物，`tools/plot_overview.py` 画的（README 顶部、仓库简介下方） | — |
 | `images/efficiency-scatter.png` | 生成物，`tools/plot.py` 画的 | — |
 
-`README.md` 里三张表都由 `data/entries.jsonl` 渲染，**一个作品在三个视图里是同一个 `id`**，所以不会再出现两处写法不一致。
+四个生成页面里的三张表都由 `data/entries.jsonl` 渲染，**一个作品在三个视图里是同一个 `id`**，所以不会再出现两处写法不一致。
+
+三个 Part 各自成一个文件，README 只剩标题、Taxonomy、目录、效果总览和页脚，目录里每一节都直接跳进对应文件的锚点。拆开还有个附带好处：**GitHub 的重名锚点计数是按文件算的，不是按仓库**。Part II 和 Part III 有 8 个同名小节，从前挤在同一个 README 里时 Part III 那 8 个必须带 `-1` 后缀（`#kernel--operator-generation-1`），拆开后两边都是干净的首见锚点。改了小节名重新生成即可，不要手工去凑锚点。
 
 ## 加一个作品
 
@@ -72,14 +77,15 @@ are the team that maintains the list.
    - `links`：`kind` 只有 `paper`/`blog`/`code` 三种；`source` 是链接类型（`arxiv`/`doi`/`openreview`/`acl`/`usenix`/`github`/`primary`/`program`/`publisher`），`tools/lib/ids.py` 的 `link_source()` 按 URL 判，拿不准就照抄同类条目的写法。
    - `venue_occurrences`：同一个作品在别处也出现过（会议之外的 workshop、预印本）时填在这里，例如 `[{"venue": "ICLR 2025 DL4C", "venue_type": "workshop", "year": 2025}]`。README 的 Venue 列会渲染成 `ICLR (also ICLR 2025 DL4C)`。**不要为它再开第二行。**
    - 三套 tag 分开放，**不要混**：`part1.facets`（Part I 用）、`part2.goals`（Part II 用）、`part3.measures`（Part III 用）。取值只能从 `data/taxonomy.json` 的 `vocabularies` 里挑，语义不同但字面撞车的（Part II 的 `Evaluation` vs Part I 的 `Verification & Evaluation`）不是同一个东西。
+   - **Part I 按 facet 分成小节，所以带 N 个 facet 的作品会被列 N 次**（最多 3 次）。这不是又回到「同一批作品抄几遍」的老问题：它是**同一行数据渲染出来的投影**，改了行里那一处，三个小节一起变。手抄的问题是「同一件作品有两个可以各自编辑的副本」，这里只有一个。同理，Part I 的**行数不等于作品数**。
    - `contributors`：谁录的。这是唯一的历史归属记录，写完就交给 git blame 了。
    - `_migrate` 是迁移期的临时字段，新条目写 `null`。
 
 4. **重新生成并检查：**
 
    ```bash
-   python3 tools/build.py --write    # 改 README.md
-   python3 tools/build.py --check    # 只校验，不一致就非零退出
+   python3 tools/build.py --write    # 重写那四个生成页面
+   python3 tools/build.py --check    # 只校验，任一页面不一致就非零退出并指名是哪个
    ```
 
 ## 加一次测量（效果图的数据）
@@ -111,11 +117,12 @@ are the team that maintains the list.
 ## 提交前
 
 ```bash
-python3 tools/build.py --check    # README 与 data/ 一致？（不需要任何第三方依赖）
-python3 -m unittest discover -s tools -p 'test_*.py'  # README 渲染回归检查
+python3 tools/validate.py         # data/ 本身合不合法？词表、id 唯一、视图引用、测量层不变式
+python3 tools/build.py --check    # 四个页面与 data/ 一致？（都不需要任何第三方依赖）
+python3 -m unittest discover -s tools -p 'test_*.py'  # Org 列渲染回归检查
 ```
 
-CI 跑上述一致性检查和渲染回归检查。`tools/plot.py` 依赖 matplotlib，**故意不进 CI**——数据变了由人手工重画。
+CI 跑这三条。`tools/plot.py` 依赖 matplotlib，**故意不进 CI**——数据变了由人手工重画。
 
 两张图都是手工重画的，改完数据记得各跑一次：
 
@@ -130,12 +137,14 @@ python3 tools/plot.py             # → images/efficiency-scatter.png（效果�
 
 以下都还没有，别照着想当然地用：
 
-- **`tools/validate.py` 不存在。** 计划里的 schema / 词表 / 不变式校验还没写，所以 `build.py --check` 只能证明「README 和 data/ 一致」，**不能**证明数据本身合法（比如 `levels` 写错、tag 不在词表里、锚点重复，现在都不会被拦下）。
+- **没有 schema 文件。** `tools/validate.py` 里的规则就是 schema，改词表要记得同时看它一眼。
 - **`tools/from_row.py` 不存在。** 「粘一行 Excel → 合法 JSONL」的小工具没写，手工录入的 `id` 得自己按上表推。
-- **没有 PR 模板**，也没有 `LICENSE`。
+- **没有 PR 模板**。
 - 图的哈希目前只是**记录**：`figure_source_sha256` 会写进 `data/config.json`，但没有东西去比对它。
 - Part I 的 facet 词表盖不到全部条目：效果图上有 24 个点是灰色，原因写在图的脚注和 README 的口径说明里（10 个 agent-landed PR、7 个只列在 Part II/III 的条目、7 个还没并入目录的测量）。给这些条目补 `facets` 是数据活，不是绘图活；**没有把握就别硬贴标签**，灰色本身就是在说「缺分类」。
 
-## 关于迁移期的东西
+## 关于迁移期
 
-`migration-review/` 是当初一次性迁移（xlsx + 旧 README → `data/`）产出的报告，用于人工复核，之后可以删。`data/overrides.json` 同理。迁移冻结后，`data/entries.jsonl` 与 `data/results.jsonl` 就是真源。
+`data/` 是从一份 xlsx 汇总表加手写 README 一次性迁移来的。迁移已经结束，相关工具与复核产物（`tools/migrate.py`、`tools/roundtrip.py`、`data/overrides.json`、`migration-review/`）已从仓库删除；需要查细节时它们在 git 历史里。从现在起 `data/entries.jsonl` 与 `data/results.jsonl` 就是真源，按上面「加一个作品 / 加一次测量」维护即可。
+
+那次迁移的核验结论留在这里，免得以后有人以为没验过：拆分后三个 Part 页面合计 700 个数据行，与拆分前的单文件 README 逐行同序、每个单元格完全一致；`roundtrip.py` 报告的四类差异在改动前后逐条相同。

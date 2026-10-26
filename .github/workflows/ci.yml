@@ -12,9 +12,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # The README build chain is stdlib-only on purpose: no install step, so
-      # this job cannot break because a dependency moved.
-      - name: README matches data/
+      # The build chain is stdlib-only on purpose: no install step, so this job
+      # cannot break because a dependency moved.
+      - name: Data is valid
+        run: python3 tools/validate.py
+      - name: Pages match data/
         run: python3 tools/build.py --check
       - name: README rendering regression tests
         run: python3 -m unittest discover -s tools -p 'test_*.py'

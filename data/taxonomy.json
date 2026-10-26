@@ -1,5 +1,5 @@
 {
-  "_comment": "Single definition of the list's vocabularies. Every tag the README renders is supposed to come from these lists; the check that enforces that is not written yet, so for now this file is the contract and `python3 tools/build.py --check` only proves the README matches whatever the data already says. The L1-L4 axis comes from the team's `Agent-for-System 四层优化层次` note: 从算法/Agent 侧到系统侧，越往下越改系统本体；同一工作可跨层交叉引用。",
+  "_comment": "Single definition of the list's vocabularies. Every tag the generated pages render is supposed to come from these lists; the check that enforces that is not written yet, so for now this file is the contract and `python3 tools/build.py --check` only proves the pages match whatever the data already says. The order of `vocabularies.facets` and of each Part's `sections` is the order those subsections appear on the pages — build.py reads it, it is not a suggestion. The L1-L4 axis comes from the team's `Agent-for-System 四层优化层次` note: 从算法/Agent 侧到系统侧，越往下越改系统本体；同一工作可跨层交叉引用。",
   "levels": [
     {
       "id": "L1",
@@ -67,7 +67,7 @@
   "parts": {
     "I": {
       "title": "Part I: Agent Methods",
-      "blurb": "What is optimized: the agent itself — its search & selection strategy, context, memory, skills, multi-agent coordination, and training. One flat table; every entry is tagged with all the agent facets it involves.",
+      "blurb": "What is optimized: the agent itself — its search & selection strategy, context, memory, skills, multi-agent coordination, and training. Subsections are the facets; a work usually carries several, so it appears under each of them.",
       "tag_label": "Facet tags"
     },
     "II": {
