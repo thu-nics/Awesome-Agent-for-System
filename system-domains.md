@@ -24,14 +24,19 @@
 
 | Year | PR | Repo | Org | Level | Goal |
 |---|---|---|---|---|---|
+| 2026 | [[Agents] Add Triton kernel-writing skill](https://github.com/vllm-project/vllm/pull/55019) | vLLM | vllm-project | `L2` `L3` | `Agent-Friendliness` |
+| 2026 | [[Bugfix] Allocate packed outputs in fused_q_kv_rmsnorm so q_b_proj keeps its low-latency GEMM path at decode](https://github.com/vllm-project/vllm/pull/53109) | vLLM | vllm-project | `L2` | `Runtime Efficiency` |
 | 2026 | [[CoreML EP] Add Identity, Ceil, Tile builders + drop trivial-only partitions](https://github.com/microsoft/onnxruntime/pull/28293) | ONNX Runtime | microsoft | `L2` | `Runtime Efficiency` |
 | 2026 | [[fsdp, perf] feat: defer gradient sync during accumulation](https://github.com/verl-project/verl/pull/7095) | verl | verl-project | `L2` `L3` | `Runtime Efficiency` |
+| 2026 | [[https://nvbugs/6658015][fix] Pin uvloop<0.23.0 to restore trtllm-serve streaming throughput](https://github.com/NVIDIA/TensorRT-LLM/pull/19992) | TensorRT-LLM | NVIDIA | `L2` | `Runtime Efficiency` |
 | 2026 | [[Kubernetes] Detect a volume that will not bind while waiting for pods](https://github.com/skypilot-org/skypilot/pull/10440) | SkyPilot | skypilot-org | `L2` | `Correctness & Reliability` |
 | 2026 | [[moe training] Optimize FP8 MoE backward pass: fused colwise kernel + AMD tuning](https://github.com/pytorch/ao/pull/4069) | TorchAO | pytorch | `L2` | `Runtime Efficiency` |
+| 2026 | [[None][perf] Cut per-response overhead in the LLM API streaming result path](https://github.com/NVIDIA/TensorRT-LLM/pull/20244) | TensorRT-LLM | NVIDIA | `L2` | `Runtime Efficiency` |
 | 2026 | [[None][perf] Optimize Gemma4 serving: fused kernels, sync-free FlashInfer plans, CUDA graph padding prealloc](https://github.com/NVIDIA/TensorRT-LLM/pull/16033) | TensorRT-LLM | NVIDIA | `L2` | `Runtime Efficiency` |
 | 2026 | [[NVIDIA] Fix PTX codegen segfaults on consumer Blackwell (sm_120)](https://github.com/triton-lang/triton/pull/9734) | Triton | triton-lang | `L2` | `Correctness & Reliability` |
 | 2026 | [[perf] Assemble flat prompt top logprobs scheduler-side as numpy arrays](https://github.com/sgl-project/sglang/pull/32223) | SGLang | sgl-project | `L2` | `Runtime Efficiency` |
 | 2026 | [[Spec Decode][Perf] Replicate DSpark Markov head across TP ranks](https://github.com/vllm-project/vllm/pull/49731) | vLLM | vllm-project | `L2` | `Runtime Efficiency` |
+| 2026 | [docs: teach agents the PR guidelines in CLAUDE.md](https://github.com/flashinfer-ai/flashinfer/pull/4948) | FlashInfer | flashinfer-ai | `L3` | `Agent-Friendliness` |
 | 2026 | [feat(rope): fused Triton kernel for apply_rotary_pos_emb via torchembed (3–5× faster)](https://github.com/huggingface/transformers/pull/47278) | Transformers | huggingface | `L2` | `Runtime Efficiency` |
 | 2026 | [Fix RecursionError in strands, semantic_kernel, and haystack autologgers with shared tracer provider](https://github.com/mlflow/mlflow/pull/20809) | MLflow | mlflow | `L2` | `Correctness & Reliability` |
 | 2026 | [fix(mla): enable cute-dsl/auto on SM103 + cluster-aware cutlass split_kv](https://github.com/flashinfer-ai/flashinfer/pull/3888) | FlashInfer | flashinfer-ai | `L2` | — |
