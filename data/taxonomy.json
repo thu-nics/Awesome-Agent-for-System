@@ -144,6 +144,10 @@
           "blurb": "Databases, data warehouses, graph/data systems"
         },
         {
+          "name": "Networking",
+          "blurb": "Network management, diagnosis, 5G/6G, SDN, optical"
+        },
+        {
           "name": "Cloud & Cluster Operations",
           "blurb": "Cloud ops, Kubernetes, cluster scheduling, AIOps"
         },
