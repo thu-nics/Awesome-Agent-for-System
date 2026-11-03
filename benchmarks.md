@@ -117,6 +117,7 @@
 |---|---|---|---|---|---|---|
 | 2026 | AIChilles | Tech Report | UCB Sky | `L1` `L2` | `Correctness` `Modeling & Reasoning` | [blog](https://ucbskyadrs.github.io/blog/aichilles/) |
 | 2026 | EdgeBench: Unveiling Scaling Laws of Learning from Real-World Environments | arXiv | ByteDance Seed | `L1` | `End-to-End Tasks` `Efficiency & Performance` | [paper](https://arxiv.org/abs/2607.05155) · [blog](https://edge-bench.org/) · [code](https://github.com/ByteDance-Seed/EdgeBench) |
+| 2026 | FrontierCS 2: A Benchmark for Computer Science R&D | arXiv | UC Berkeley | `L2` | `End-to-End Tasks` `Correctness` `Code Generation` | [paper](https://arxiv.org/abs/2610.29932) |
 | 2026 | LongCLI-Bench: A Preliminary Benchmark and Study for Long-horizon Agentic Programming in Command-Line Interfaces | ACL | NKU / SII / Shanda AI Research Tokyo / Shanghai AI Laboratory / SJTU / PolyU | `L2` | `End-to-End Tasks` `Code Generation` | [paper](https://arxiv.org/pdf/2602.14337) · [code](https://github.com/finyorko/longcli-bench) |
 | 2026 | system-intelligence-benchmark | GitHub | Microsoft | `L2` | `Knowledge & Understanding` | [code](https://github.com/sys-intelligence/system-intelligence-benchmark) |
 | 2026 | Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces | — | Stanford University | `L2` | `End-to-End Tasks` | [paper](https://arxiv.org/pdf/2601.11868) · [code](https://github.com/harbor-framework/terminal-bench) |
