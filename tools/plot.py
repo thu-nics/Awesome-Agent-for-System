@@ -83,8 +83,8 @@ NO_FACET_COLOR = "#C4C4C4"
 HUMAN_SOTA_ALPHA = 1.0
 NON_SOTA_ALPHA = 0.42
 
-# A point's marker says one thing only: whether this measurement came from an
-# agent-landed pull request rather than a paper/report. Two markers is as much
+# A point's marker says one thing only: whether this measurement came from a
+# pull request rather than a paper/report. Two markers is as much
 # as a scatter can carry without the legend becoming a lookup table.
 MARKER_WORK = "o"
 MARKER_PR = "s"
@@ -97,50 +97,6 @@ LABEL_PT_PER_CHAR = 0.62
 LABEL_BOX_EM = 1.35
 
 Y_TICKS = [0.5, 1, 2, 5, 10, 20, 50]
-
-# Presentational only — these never change which point is plotted, just what the
-# label next to it reads. Keyed by `work_label` so a data edit that changes the
-# label shows up as a missing override rather than a silently wrong one.
-LABEL_OVERRIDES = {
-    # The Single Kernel band carries 25 points, so its labels are kept short —
-    # a long label there costs another point its label entirely.
-    "Optimizing PyTorch Inference with LLM-Based Multi-Agent Systems": "PyTorch Inf. MAS",
-    "[fsdp, perf] feat: defer gradient sync during accumulation": "verl: defer grad sync",
-    "[Spec Decode][Perf] Replicate DSpark Markov head across TP ranks": "DSpark: TP replicate",
-    "[perf] Assemble flat prompt top logprobs scheduler-side as numpy arrays": "vLLM: top-logprobs",
-    "[moe training] Optimize FP8 MoE backward pass: fused colwise kernel + AMD tuning": "FP8 MoE backward",
-    "[None][perf] Optimize Gemma4 serving: fused kernels, sync-free FlashInfer plans, CUDA graph padding prealloc": "Gemma4 serving",
-    "Restore mp_start_method config and add mp_forkserver_preload config": "Airflow: mp start",
-    "feat(rope): fused Triton kernel for apply_rotary_pos_emb via torchembed (3–5× faster)": "Triton: fused RoPE",
-    "fix(mla): enable cute-dsl/auto on SM103 + cluster-aware cutlass split_kv": "MLA: SM103 cutlass",
-    "[CoreML EP] Add Identity, Ceil, Tile builders + drop trivial-only partitions": "CoreML EP",
-    "Efficient DeepSeek Sparse Attention Kernels": "DeepSeek Sparse Attn",
-    "Batch Inference Load-Balancing with Persistent KV-Split Swizzle": "KV-Split Swizzle",
-    "Optimizing MoE Inference on AWS Trainium：Winning Entry": "Trainium MoE",
-    "Full-Agent Kernel Generation for FlashInfer @ MLSys 2026": "FlashInfer",
-    "DeepSeek-V3 Fused MoE — a BitsEvolve Case Study": "BitsEvolve MoE",
-    "Fused MoE for DeepSeek-V3 on B200；Joint Optimization of Top-K Indexer and Sparse Attention": "Fused MoE (B200)",
-    "Custom CUDA Kernel Agent Skills": "CUDA Skills",
-    "Developing GPU Kernels with Agentic Loops / Kernel Develop Agents（KDA）": "Kernel Dev Agent",
-    "Harness Engineering for LLM-Driven GPU Kernel Generation": "Harness Engineering",
-    "LLM runtime-mapper optimizer": "Runtime Mapper",
-    "MoE Kernel Agent：Learn–Implement–Optimize": "MoE Kernel Agent",
-    "Auto GPU Kernel：Autonomous Kernel Discovery for DSA": "Auto GPU Kernel",
-    "Auto-kernel：Autoresearch-Style MoE Optimization": "Auto-kernel",
-    "Sol Video Inference Engine（Sana/Sol-Engine）": "Sol Video Engine",
-}
-
-
-def stale_overrides(results: list[dict]) -> list[str]:
-    """Override keys that no selected measurement uses any more.
-
-    Keys are `work_label` strings, so renaming a row in the data silently turns
-    its override into dead weight and the figure quietly falls back to the
-    auto-shortened label. This makes that audible instead of invisible.
-    """
-    live = {r["work_label"] for r in results if r.get("selection") == "selected"}
-    return sorted(k for k in LABEL_OVERRIDES if k not in live)
-
 
 # --- loading ---------------------------------------------------------------
 
@@ -160,31 +116,6 @@ def load_jsonl(path: Path) -> list[dict]:
 
 
 # --- point assembly --------------------------------------------------------
-
-
-def short_label(row: dict) -> str:
-    label = LABEL_OVERRIDES.get(row["work_label"])
-    if label:
-        return label
-    text = row["work_label"].strip()
-    # "[moe training] Foo: bar" → strip the repo prefix, keep the first clause.
-    text = text.split("] ", 1)[1] if text.startswith("[") and "] " in text else text
-    for sep in (": ", "："):
-        if sep in text:
-            text = text.split(sep)[0]
-            break
-    for sep in ("（", "("):
-        if sep in text:
-            text = text.split(sep)[0]
-    return text.strip()[:30]
-
-
-def collect_points(results: list[dict], entries: list[dict], vocabulary: list[str]) -> tuple[list[dict], list[dict]]:
-    """The shared selection rule, plus the plot-only short label."""
-    points, dropped = pointslib.collect_points(results, entries, vocabulary)
-    for p in points:
-        p["label"] = short_label(p["row"])
-    return points, dropped
 
 
 def uncolored_facets(vocabulary: list[str]) -> list[str]:
@@ -240,7 +171,7 @@ def place_labels(ax, points: list[dict], fontsize: float, fig_w: float, fig_h: f
                  rect: list[float]) -> None:
     """Annotate every point, first-fit, in approximate display space.
 
-    A scatter of 48 labeled points cannot put every label up-and-right without
+    A dense scatter of labeled points cannot put every label up-and-right without
     a pile-up, and matplotlib has no de-overlap of its own. So: convert each
     candidate offset to points, keep a list of taken rectangles, and give each
     point the first candidate that fits. Deterministic — the candidate list and
@@ -270,6 +201,9 @@ def place_labels(ax, points: list[dict], fontsize: float, fig_w: float, fig_h: f
         (12, 49), (12, -57), (-12, 49), (-12, -57),
         (12, 58), (12, -66), (-12, 58), (-12, -66),
     ]
+    farther.extend((dx, dy) for distance in (28, 48, 68)
+                   for dy in (8, -8, 25, -25, 45, -45, 65, -65, 85, -85)
+                   for dx in (distance, -distance))
     # Box metrics: DejaVu Sans averages a shade over 0.6 em per glyph and the
     # line box is ~1.35 em. Underestimating either lets two boxes be declared
     # disjoint when they visibly touch.
@@ -286,7 +220,8 @@ def place_labels(ax, points: list[dict], fontsize: float, fig_w: float, fig_h: f
         for dx, dy in candidates:
             bx0 = px + dx if dx > 0 else px + dx - w
             bx1 = bx0 + w
-            by0, by1 = py + dy, py + dy + h
+            by0 = py + dy if dy > 0 else py + dy - h
+            by1 = by0 + h
             # Labels may spill into the left margin (there is nothing there but
             # the y-axis caption) but never past the right edge, where the
             # legends sit.
@@ -298,7 +233,7 @@ def place_labels(ax, points: list[dict], fontsize: float, fig_w: float, fig_h: f
                 continue
             taken.append(box)
             arrowprops = None
-            if leader:
+            if leader or abs(dy) > 13:
                 # Anchor the line at the marker-facing edge of the label box.
                 arrowprops = {
                     "arrowstyle": "-", "color": "#9a9a9a", "linewidth": 0.7,
@@ -309,6 +244,7 @@ def place_labels(ax, points: list[dict], fontsize: float, fig_w: float, fig_h: f
                 textcoords="offset points", xytext=(dx, dy),
                 ha="left" if dx > 0 else "right", va="bottom" if dy > 0 else "top",
                 fontsize=fontsize, color="#222222", zorder=5, arrowprops=arrowprops,
+                bbox={"boxstyle": "square,pad=0.02", "fc": "white", "ec": "none", "alpha": 0.8},
             )
             return True
         return False
@@ -340,7 +276,7 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
 
     layout_x(points)
 
-    fig_w, fig_h = 17.0, 11.5
+    fig_w, fig_h = 18.0, 12.0
     # The bottom margin has to clear the two-line "Multi-Instance / Distributed"
     # tick label *and* the axis caption *and* the five-line note below them.
     rect = [0.055, 0.215, 0.755, 0.935]
@@ -381,7 +317,7 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
     # every in-axes position at y≈1.0 is inside a band, and the bands at y=1 are
     # the busiest rows on the figure.
     ax.text(
-        len(SCOPE_ORDER) - 0.47, 1.0, "human SOTA (= 1×)",
+        len(SCOPE_ORDER) - 0.47, 1.0, "baseline (= 1×)",
         fontsize=12.5, color="#555555", va="center", ha="left", clip_on=False,
     )
 
@@ -395,9 +331,9 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
         "Scope of the optimization",
         fontsize=16, fontweight="bold", labelpad=10,
     )
-    ax.set_ylabel("Reported speedup vs human SOTA (log scale)", fontsize=16, fontweight="bold")
+    ax.set_ylabel("Speedup over stated baseline (log scale)", fontsize=16, fontweight="bold")
     ax.set_title(
-        "Agent for AI System: what it actually delivers, by scope",
+        "Reported speedups by optimization scope",
         fontsize=19, fontweight="bold", pad=16,
     )
     ax.grid(True, which="major", axis="y", color="#d9d9d9", alpha=0.7, zorder=1)
@@ -428,10 +364,10 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
         Line2D([0], [0], marker=MARKER_WORK, color="w", markerfacecolor="#888888",
                markeredgecolor="#333333", markeredgewidth=0.7, markersize=11, label="paper / report / system"),
         Line2D([0], [0], marker=MARKER_PR, color="w", markerfacecolor="#888888",
-               markeredgecolor="#333333", markeredgewidth=0.7, markersize=11, label="agent-landed PR"),
+               markeredgecolor="#333333", markeredgewidth=0.7, markersize=11, label="GitHub pull request"),
         Line2D([0], [0], marker="o", color="w", markerfacecolor="#888888",
                markeredgecolor="#333333", markeredgewidth=0.7, markersize=11, alpha=NON_SOTA_ALPHA,
-               label="baseline not human SOTA (faded)"),
+               label="other baseline (faded)"),
     ]
 
     leg1 = ax.legend(handles=facet_handles, title="Part I facet tags", loc="upper left",
@@ -439,7 +375,7 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
                      frameon=True, borderpad=0.7, labelspacing=0.55)
     ax.add_artist(leg1)
     ax.legend(handles=marker_handles, title="Marker", loc="upper left",
-              bbox_to_anchor=(1.015, 0.40), fontsize=11, title_fontsize=12,
+              bbox_to_anchor=(1.015, 0.62), fontsize=11, title_fontsize=12,
               frameon=True, borderpad=0.7, labelspacing=0.55)
 
     n_sel = len(points)
@@ -454,15 +390,12 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
     # Hand-wrapped, not one long string: fig.text does not wrap, so an
     # over-long line runs off the canvas instead of over to the next line.
     note = "\n".join([
-        f"N = {n_sel} measurements selected out of {n_cand} candidates — {n_human} against a human-SOTA baseline, "
-        f"{n_non} against a non-SOTA one" + (f", {n_unknown} unresolved" if n_unknown else "") + ".",
-        f"{n_excl} further measurement{'s' if n_excl != 1 else ''} excluded as out of scope.",
-        "Faded points are measured against torch.compile / PyTorch eager / compiler defaults — the multiple is real, "
-        "the \"vs human SOTA\" reading is not; they share the same axis.",
-        f"Color = the Part I facet tags of the entry a point belongs to. {n_gray} points are gray: {n_pr} agent-landed PRs, "
-        f"{n_elsewhere} entries filed only under Part II/III, {n_draft} measurements whose entry is not in the catalog yet.",
-        "Horizontal position inside a band is layout only, and all values are as reported by the authors on their own "
-        "hardware and shapes — this is a pointer to the tables below, not an independent benchmark.",
+        f"{n_sel} plotted measurements from {n_cand} candidate records. {n_excl} records excluded.",
+        f"Solid: {n_human} comparisons with expert implementations or production software. "
+        f"Faded: {n_non} other baselines" + (f" and {n_unknown} unclassified" if n_unknown else "") + ".",
+        "Each point uses its own baseline. The README lists the measured workload, statistic and primary source.",
+        f"Gray: {n_gray} points without a Part I facet ({n_pr} pull requests, "
+        f"{n_elsewhere} works in other catalog sections, {n_draft} without a matching entry).",
     ])
     fig.text(0.055, 0.008, note, ha="left", va="bottom", fontsize=9.5, color="#555555", linespacing=1.55)
 
@@ -503,7 +436,7 @@ def main() -> int:
     vocabulary = tax["vocabularies"]["facets"]
     for facet in uncolored_facets(vocabulary):
         print(f"!! facet「{facet}」在 taxonomy.json 里有、FACET_COLORS 里没有，相关点会画成灰色")
-    points, dropped = collect_points(results, entries, vocabulary)
+    points, dropped = pointslib.collect_points(results, entries, vocabulary)
     if not points:
         raise SystemExit("没有任何 selection: selected 且带 speedup 的测量，无法出图。")
 
@@ -520,11 +453,6 @@ def main() -> int:
               + ", ".join(r["id"] for r in dropped))
     if stats["unlabeled"]:
         print(f"{len(stats['unlabeled'])} 个标签连加长引线也放不下，未画：{', '.join(stats['unlabeled'])}")
-    stale = stale_overrides(results)
-    if stale:
-        print(f"LABEL_OVERRIDES 有 {len(stale)} 个键在数据里不存在了（改过 work_label？）：")
-        for k in stale:
-            print(f"  {k}")
     if not args.no_hash:
         print(f"figure_source_sha256 ← {digest[:16]}…（results.jsonl {len(results)} 行）")
     return 0

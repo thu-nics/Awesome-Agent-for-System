@@ -96,12 +96,15 @@ are the team that maintains the list.
 - `metric_raw` **原样抄**汇总表单元格，不四舍五入、不择优。派生出来的数值放 `speedup`，派生方式记在 `derivation`：
   - `single`：单元格就是一个倍数；
   - `geomean`：单元格给了多个倍数，取几何平均（如 `3.2× / 2.1×`）；
+  - `ratio`：同条件的两个耗时、吞吐量或基于同一参考的汇总成绩相除，分子在前。
   - `pct`：百分比增幅，按 `1 + p%` 换算；
   - `none`：没有速度指标，只给了正确性/行为描述，**不提数**；
   - `unparsed`：有数字但形态不是可解析的倍数。
 
-  > `tools/build.py` 的 `DERIVATION_NOTES` 会**逐个列出**每种 `derivation` 出现在 README 的口径说明里；出现表里没有的新值时会直接报错退出。所以新增一种派生方式，必须同时去 `DERIVATION_NOTES` 补一句说明。
+  > `tools/build.py` 的 `DERIVATION_NOTES` 登记支持的 `derivation`，生成 README 时会检查全部测量记录；出现表里没有的新值时会直接报错退出。所以新增一种派生方式，必须同时去 `DERIVATION_NOTES` 补一句说明。
 
+- 核过一手来源后，用 `verified_metric` 记录与历史单元格不同的原文报数，保留 `metric_raw` 供追溯。在 `source_note` 说明测量对象、硬件、统计口径和必要的限制，把直接支撑该数值的链接放在 `links` 首位。每个点的 `plot_label` 同时用于图和 README 核查表。
+- `speedup_inputs` 让校验器复算派生值（保留四位小数）。`ratio` 填 `[分子, 分母]`，`pct` 填原始百分数，`geomean` 填各组倍数或成对的 `[分子, 分母]`。作者直接给的汇总数用 `single`，在来源说明中写清其统计方式。
 - `baseline_class` 三选一：`human_sota` / `non_sota` / `unknown`，**判定依据必须写在 `baseline_reason` 里**。核心口径：对照是生产项目当前的 `main`/`release` 分支，或官方实现、专家手调、cuBLAS/vLLM/TensorRT-LLM 这类成熟工程实现 → `human_sota`；对照是 `torch.compile`、PyTorch eager/reference、编译器默认配置、或单个前沿模型 → `non_sota`。
 - `selection` 三选一：`selected`（画点）/ `superseded`（同一作品同一 scope 已有更优候选，留在文件里可查）/ `excluded`（口径上不属于这张图，例如通用 agent 而非系统优化任务）。**不变式：同一个 `(entry_id, scope)` 至多一个 `selected`。** 同一个作品在不同 scope 各有一次测量是合法的，那是两个点。
 - `id` 是**位置派生**的（`result:<work_label 归一化前 40 字>-<序号>`，先排序再编号）。给已有作品插一条新测量会让同组后面几条的序号挪位，**所以要么重跑整个 results 生成流程，要么手工改 `id` 并保证全文件唯一**。
@@ -141,7 +144,7 @@ python3 tools/plot.py             # → images/efficiency-scatter.png（效果�
 - **`tools/from_row.py` 不存在。** 「粘一行 Excel → 合法 JSONL」的小工具没写，手工录入的 `id` 得自己按上表推。
 - **没有 PR 模板**。
 - 图的哈希目前只是**记录**：`figure_source_sha256` 会写进 `data/config.json`，但没有东西去比对它。
-- Part I 的 facet 词表盖不到全部条目：效果图上有 24 个点是灰色，原因写在图的脚注和 README 的口径说明里（10 个 agent-landed PR、7 个只列在 Part II/III 的条目、7 个还没并入目录的测量）。给这些条目补 `facets` 是数据活，不是绘图活；**没有把握就别硬贴标签**，灰色本身就是在说「缺分类」。
+- 效果图的灰点没有可用的 Part I facet。图下注脚从当次测量和目录统计各类数量。
 
 ## 关于迁移期
 

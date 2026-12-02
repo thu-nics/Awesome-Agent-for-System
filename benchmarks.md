@@ -6,6 +6,7 @@
 
 - [Kernel & Operator Generation](#kernel--operator-generation)
 - [Database & Data Systems](#database--data-systems)
+- [Networking](#networking)
 - [Cloud & Cluster Operations](#cloud--cluster-operations)
 - [LLM Serving, Training & Agent Infra](#llm-serving-training--agent-infra)
 - [Hardware & Chip Design](#hardware--chip-design)
@@ -45,6 +46,14 @@
 |---|---|---|---|---|---|---|
 | 2026 | Can AI Agents Answer Your Data Questions? A Benchmark for Data Agents | arXiv | UC Berkeley | `L2` | `Correctness` `Knowledge & Understanding` | [paper](https://arxiv.org/pdf/2603.20576) · [blog](https://ucbepic.github.io/DataAgentBench/) · [code](https://github.com/ucbepic/DataAgentBench) |
 
+## Networking
+
+*Network management, diagnosis, 5G/6G, SDN, optical*
+
+| Year | Work | Venue | Org | Level | Tags | Links |
+|---|---|---|---|---|---|---|
+| 2026 | RoutingBench: Can Agentic Routing Analysis Scale to Production Datacenter Networks? | NeurIPS 2026 | The Chinese University of Hong Kong / Microsoft Research Asia / Microsoft / University of Illinois Urbana-Champaign | `L2` `L3` | `Modeling & Reasoning` `Correctness` `Efficiency & Performance` | [paper](https://arxiv.org/abs/2609.22848) · [paper](https://neurips.cc/virtual/2026/poster/139370) |
+
 ## Cloud & Cluster Operations
 
 *Cloud ops, Kubernetes, cluster scheduling, AIOps*
@@ -76,6 +85,7 @@
 |---|---|---|---|---|---|---|
 | 2026 | ArchEval: Measuring AI Agents as Computer Architects | ISCA | Harvard University / Massachusetts Institute of Technology | `L2` `L3` | `Modeling & Reasoning` `Knowledge & Understanding` | [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/) · [paper](https://arxiv.org/abs/2607.03601) |
 | 2026 | Benchmarking Agentic HLS Design Tasks With HLS-Eval | ISCA 2026 Architecture 2.0 | — | `L2` `L3` | `Code Generation` `Correctness` | [paper](https://arxiv.org/abs/2504.12268) · [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/) · [code](https://github.com/sharc-lab/hls-eval) |
+| 2026 | Embedded-Arena: Building Hardware-in-the-Loop Coding Agents to Run AI on Microcontrollers | NeurIPS 2026 | University of Washington / University of California San Diego / Northeastern University | `L2` `L3` | `End-to-End Tasks` `Efficiency & Performance` `Correctness` | [paper](https://arxiv.org/abs/2606.16190) · [code](https://github.com/ubicomplab/embedded-arena) · [paper](https://neurips.cc/virtual/2026/poster/149789) |
 | 2026 | Fail2Bench: Turning RTL Agent Failures into a Self-Curating Benchmark | ISCA 2026 Architecture 2.0 | — | `L2` `L3` | `Correctness` `Code Generation` | [paper](https://harvard-edge.github.io/isca-26-arch-2-workshop/papers/fail2bench.pdf) · [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/) |
 | 2026 | ICLAD-DAC 2026 GenAI Chip Hackathon | DAC | ICLAD | `L2` `L3` | `Code Generation` `End-to-End Tasks` | [blog](https://iclad.ai/hackathon) |
 | 2026 | QuArch and ArchEval: Datasets and Characterization of AI Agents as Computer Architects | IISWC 2026 | Harvard University / Massachusetts Institute of Technology | `L2` `L3` | `Modeling & Reasoning` `Knowledge & Understanding` | [paper](https://arxiv.org/abs/2607.03601) · [blog](https://iiswc.org/iiswc2026/program.html) |
@@ -107,6 +117,7 @@
 |---|---|---|---|---|---|---|
 | 2026 | AIChilles | Tech Report | UCB Sky | `L1` `L2` | `Correctness` `Modeling & Reasoning` | [blog](https://ucbskyadrs.github.io/blog/aichilles/) |
 | 2026 | EdgeBench: Unveiling Scaling Laws of Learning from Real-World Environments | arXiv | ByteDance Seed | `L1` | `End-to-End Tasks` `Efficiency & Performance` | [paper](https://arxiv.org/abs/2607.05155) · [blog](https://edge-bench.org/) · [code](https://github.com/ByteDance-Seed/EdgeBench) |
+| 2026 | FrontierCS 2: A Benchmark for Computer Science R&D | arXiv | UC Berkeley | `L2` | `End-to-End Tasks` `Correctness` `Code Generation` | [paper](https://arxiv.org/abs/2610.29932) |
 | 2026 | LongCLI-Bench: A Preliminary Benchmark and Study for Long-horizon Agentic Programming in Command-Line Interfaces | ACL | NKU / SII / Shanda AI Research Tokyo / Shanghai AI Laboratory / SJTU / PolyU | `L2` | `End-to-End Tasks` `Code Generation` | [paper](https://arxiv.org/pdf/2602.14337) · [code](https://github.com/finyorko/longcli-bench) |
 | 2026 | system-intelligence-benchmark | GitHub | Microsoft | `L2` | `Knowledge & Understanding` | [code](https://github.com/sys-intelligence/system-intelligence-benchmark) |
 | 2026 | Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces | — | Stanford University | `L2` | `End-to-End Tasks` | [paper](https://arxiv.org/pdf/2601.11868) · [code](https://github.com/harbor-framework/terminal-bench) |

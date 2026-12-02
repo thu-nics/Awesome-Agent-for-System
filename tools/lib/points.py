@@ -71,6 +71,23 @@ def facets_of(entry: dict | None) -> list[str]:
     return list(((entry or {}).get("part1") or {}).get("facets") or [])
 
 
+def short_label(row: dict) -> str:
+    label = row.get("plot_label")
+    if label:
+        return label
+    text = row["work_label"].strip()
+    # "[moe training] Foo: bar" → strip the repo prefix, keep the first clause.
+    text = text.split("] ", 1)[1] if text.startswith("[") and "] " in text else text
+    for sep in (": ", "："):
+        if sep in text:
+            text = text.split(sep)[0]
+            break
+    for sep in ("（", "("):
+        if sep in text:
+            text = text.split(sep)[0]
+    return text.strip()[:30]
+
+
 def collect_points(results: list[dict], entries: list[dict],
                    vocabulary: list[str]) -> tuple[list[dict], list[dict]]:
     """Attach every plottable measurement to its entry.
@@ -105,6 +122,7 @@ def collect_points(results: list[dict], entries: list[dict],
         facets = [f for f in facets_of(entry) if f in set(vocabulary)]
         points.append({
             "row": row,
+            "label": short_label(row),
             "entry": entry,
             "linked": linked,
             "facets": facets,
