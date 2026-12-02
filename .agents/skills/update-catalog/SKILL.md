@@ -60,7 +60,7 @@ Read the measurement section of `CONTRIBUTING.md` and comparable `results.jsonl`
 
 - Link a measurement to the catalog's existing `id` through `entry_id`. Legacy unlinked measurements can exist; do not guess a match. For linked additions or edits, ensure the referenced entry exists.
 - Preserve the reported value in `metric_raw`, the baseline in `baseline_raw`, and supporting evidence in links and notes. Store any derived speedup in `speedup` and explain it with `derivation`; never select the largest reported number merely to improve the figure.
-- Supported derivations are `single`, `geomean`, `pct`, `none`, and `unparsed`. Use `null` speedup when no defensible speed figure exists. A new derivation requires a corresponding entry in `tools/build.py::DERIVATION_NOTES`.
+- Supported derivations are `single`, `geomean`, `pct`, `ratio`, `none`, and `unparsed`. Record verified source operands for calculated ratios, geometric means, and percentage gains in `speedup_inputs`, as documented in the contribution guide. Use `null` speedup when no defensible speed figure exists. A new derivation requires a corresponding entry in `tools/build.py::DERIVATION_NOTES`.
 - Scope is `Single Kernel`, `Multi Kernel`, `Single Instance`, or `Multi-Instance / Distributed`.
 - Set `baseline_class` to `human_sota`, `non_sota`, or `unknown`, with evidence in `baseline_reason`. Follow the repository's baseline conventions in `CONTRIBUTING.md`; do not infer SOTA status from the speedup itself.
 - Use `selection` values `selected`, `superseded`, or `excluded`, and explain the decision in `selection_reason`. At most one measurement per `(entry_id, scope)` may be selected. Retain historical measurements when superseding them.
