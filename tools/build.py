@@ -462,7 +462,7 @@ def render_effect_section(tax: dict, entries: list[dict], results: list[dict]) -
 
 The figure contains **{len(plotted)} measurements**, including {narrow} at single-operator scope and {distributed} at multi-instance or distributed scope. Within each column, works run from earlier to later by work date. Preprints use their v1 submission date, PRs their opening date, and competition entries the public event date. Month-only dates retain the precision of the catalog. Horizontal spacing shows order. Variants of a work sit together, and a work evaluated at multiple scopes appears in each applicable column. Multi-kernel includes operator sequences and suites that span single and fused operators. Distributed includes coordinated ranks or parallel devices on a single node.
 
-The dashed **1×** line means parity with each point’s own baseline. Solid markers use expert implementations or production software. Faded markers use other comparators such as eager execution, compiler defaults, initial implementations or automated search. Squares identify pull request benchmarks, including unmerged submissions. Color indicates the first matching [Part I facet](agent-methods.md).{unknown_clause}
+The dashed **1×** line means parity with each point’s own baseline. Solid markers use expert implementations or production software. Faded markers use other comparators such as eager execution, compiler defaults, initial implementations or automated search. Squares identify pull request benchmarks, including unmerged submissions. Colors identify the first [agent method tag](agent-methods.md) assigned to each work. Gray marks measurements with no assigned method tag.{unknown_clause}
 
 <details>
 <summary>Measurements, baselines and sources ({len(plotted)} points)</summary>

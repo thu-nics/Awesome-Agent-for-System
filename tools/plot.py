@@ -77,7 +77,7 @@ FACET_COLORS = {
 }
 # English, not the README's Chinese, because the figure font is DejaVu Sans and a
 # CJK string here renders as tofu boxes in the legend.
-NO_FACET = "no Part I facet tag"
+NO_FACET = pointslib.NO_FACET
 NO_FACET_COLOR = "#C4C4C4"
 
 HUMAN_SOTA_ALPHA = 1.0
@@ -274,16 +274,15 @@ def place_labels(ax, points: list[dict], fontsize: float, fig_w: float, fig_h: f
 # --- drawing ---------------------------------------------------------------
 
 
-def draw(points: list[dict], results: list[dict], out: Path) -> dict:
+def draw(points: list[dict], out: Path) -> dict:
     plt.rcParams["font.family"] = "DejaVu Sans"
     plt.rcParams["axes.unicode_minus"] = False
 
     bounds, candidates = layout_x(points)
 
-    fig_w, fig_h = 19.5, 11.5
-    # The bottom margin has to clear the two-line "Multi-Instance / Distributed"
-    # tick label *and* the axis caption *and* the five-line note below them.
-    rect = [0.062, 0.205, 0.795, 0.935]
+    fig_w, fig_h = 19.5, 10.25
+    # Leave space for the months and the two-line distributed scope label.
+    rect = [0.062, 0.108, 0.795, 0.928]
     fig, ax = plt.subplots(figsize=(fig_w, fig_h))
     fig.subplots_adjust(left=rect[0], bottom=rect[1], right=rect[2], top=rect[3])
 
@@ -358,10 +357,11 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
     facet_handles = []
     for f in facet_order:
         color = NO_FACET_COLOR if f == NO_FACET else FACET_COLORS[f]
+        label = "No method tag assigned" if f == NO_FACET else f
         facet_handles.append(
             Line2D([0], [0], marker="o", color="w", markerfacecolor=color,
                    markeredgecolor="#333333", markeredgewidth=0.7, markersize=11,
-                   label=f"{f}  ({counts[f]})")
+                   label=f"{label}  ({counts[f]})")
         )
     n_gray = counts.get(NO_FACET, 0)
     marker_handles = [
@@ -374,7 +374,7 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
                label="other baseline (faded)"),
     ]
 
-    leg1 = ax.legend(handles=facet_handles, title="Part I facet tags", loc="upper left",
+    leg1 = ax.legend(handles=facet_handles, title="Agent method", loc="upper left",
                      bbox_to_anchor=(1.015, 1.0), fontsize=11, title_fontsize=12,
                      frameon=True, borderpad=0.7, labelspacing=0.55)
     ax.add_artist(leg1)
@@ -385,29 +385,10 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
     n_sel = len(points)
     n_human = sum(1 for p in points if p["row"]["baseline_class"] == "human_sota")
     n_non = sum(1 for p in points if p["row"]["baseline_class"] == "non_sota")
-    n_unknown = n_sel - n_human - n_non
-    n_cand = sum(1 for r in results if r.get("selection") != "excluded")
-    n_excl = sum(1 for r in results if r.get("selection") == "excluded")
-    gray = pointslib.gray_breakdown(points)
-    n_pr, n_draft, n_elsewhere = gray["pr"], gray["draft"], gray["elsewhere"]
-
-    # Hand-wrapped, not one long string: fig.text does not wrap, so an
-    # over-long line runs off the canvas instead of over to the next line.
-    note = "\n".join([
-        "Works run from earlier to later within each scope. Spacing shows date order. Variants of the same work sit together.",
-        f"{n_sel} plotted measurements from {n_cand} candidate records. {n_excl} records excluded.",
-        f"Solid: {n_human} comparisons with expert implementations or production software. "
-        f"Faded: {n_non} other baselines" + (f" and {n_unknown} unclassified" if n_unknown else "") + ".",
-        "Each point uses its own baseline. The README lists the measured workload, statistic and primary source.",
-        f"Gray: {n_gray} points without a Part I facet ({n_pr} pull requests, "
-        f"{n_elsewhere} works in other catalog sections, {n_draft} without a matching entry).",
-    ])
-    fig.text(0.055, 0.008, note, ha="left", va="bottom", fontsize=9.5, color="#555555", linespacing=1.55)
-
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=200)
     plt.close(fig)
-    return {"n_selected": n_sel, "n_human": n_human, "n_non": n_non, "n_pr": n_pr,
+    return {"n_selected": n_sel, "n_human": n_human, "n_non": n_non, "n_pr": pointslib.gray_breakdown(points)["pr"],
             "n_gray": n_gray, "unlabeled": [p["label"] for p in points if p.get("unlabeled")]}
 
 
@@ -445,7 +426,7 @@ def main() -> int:
     if not points:
         raise SystemExit("没有任何 selection: selected 且带 speedup 的测量，无法出图。")
 
-    stats = draw(points, results, args.out)
+    stats = draw(points, args.out)
     digest = results_sha256(results_path)
     if not args.no_hash:
         write_hash(args.data / "config.json", digest)

@@ -145,7 +145,7 @@ python3 tools/plot.py             # → images/efficiency-scatter.png（效果�
 - **`tools/from_row.py` 不存在。** 「粘一行 Excel → 合法 JSONL」的小工具没写，手工录入的 `id` 得自己按上表推。
 - **没有 PR 模板**。
 - 图的哈希目前只是**记录**：`figure_source_sha256` 会写进 `data/config.json`，但没有东西去比对它。
-- 效果图的灰点没有可用的 Part I facet。图下注脚从当次测量和目录统计各类数量。
+- 效果图中，灰点表示该工作在目录里尚无对应的 Agent Methods 标签。图例括号内是各类的测量点数。
 
 ## 关于迁移期
 
