@@ -123,6 +123,7 @@ def collect_points(results: list[dict], entries: list[dict],
         points.append({
             "row": row,
             "label": short_label(row),
+            "date": row.get("work_date") or (entry or {}).get("date"),
             "entry": entry,
             "linked": linked,
             "facets": facets,
@@ -134,6 +135,24 @@ def collect_points(results: list[dict], entries: list[dict],
     points.sort(key=lambda p: (p["scope"], -p["y"], p["row"]["id"]))
     dropped.sort(key=lambda r: r["id"])
     return points, dropped
+
+
+def chronological_groups(points: list[dict], scope: str) -> list[list[dict]]:
+    """Order works within a scope by their earliest dated point, with variants together."""
+    groups = {}
+    for p in points:
+        if p["scope"] == scope:
+            row = p["row"]
+            work = (row.get("plot_group") or (p["entry"] or {}).get("id")
+                    or row.get("entry_id") or ids.normalize_title(row["work_label"]))
+            groups.setdefault(work, []).append(p)
+
+    def order(p):
+        # ISO dates sort lexically; undated works follow all dated works.
+        return (p["date"] is None, p["date"] or "", p["label"].casefold(), p["row"]["id"])
+
+    ordered = [sorted(group, key=order) for group in groups.values()]
+    return sorted(ordered, key=lambda group: order(group[0]))
 
 
 def gray_breakdown(points: list[dict]) -> dict:

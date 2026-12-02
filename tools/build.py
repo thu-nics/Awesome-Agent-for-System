@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import itertools
 import json
 import re
 import sys
@@ -433,13 +434,15 @@ def render_effect_section(tax: dict, entries: list[dict], results: list[dict]) -
     distributed = per_scope.get(pointslib.SCOPE_WIDEST, 0)
     measurements = []
     for scope in pointslib.scope_order(per_scope):
-        band = sorted((p for p in plotted if p["scope"] == scope),
-                      key=lambda p: p["label"].casefold())
-        for point in band:
+        groups = pointslib.chronological_groups(plotted, scope)
+        for point in itertools.chain.from_iterable(groups):
             row = point["row"]
             links = row.get("links") or (point["entry"] or {}).get("links") or []
             source = f"[source]({links[0]['url']})" if links else "—"
             work = esc(point["label"])
+            work_date = point["date"] or "Undated"
+            if row.get("work_date_source"):
+                work_date = f"[{work_date}]({row['work_date_source']})"
             note = row.get("source_note") or ""
             if "speedup_inputs" in row:
                 reported = row.get("verified_metric") or row.get("metric_raw")
@@ -447,7 +450,7 @@ def render_effect_section(tax: dict, entries: list[dict], results: list[dict]) -
                     note = f"{reported.rstrip('.')}. {note}".strip()
             note = note or row.get("metric_raw") or "—"
             measurements.append(
-                f"| {scope} | {work} | {point['y']:g}× | {esc(row.get('baseline_raw') or '—')} | "
+                f"| {scope} | {work_date} | {work} | {point['y']:g}× | {esc(row.get('baseline_raw') or '—')} | "
                 f"{esc(note)} | {source} |"
             )
     table = "\n".join(measurements)
@@ -457,7 +460,7 @@ def render_effect_section(tax: dict, entries: list[dict], results: list[dict]) -
 
 ![Speedups on systems tasks relative to each measurement's stated baseline]({FIGURE})
 
-The figure contains **{len(plotted)} measurements**, including {narrow} at single-operator scope and {distributed} at multi-instance or distributed scope. The four columns group measurements by workload scope. Multi-kernel includes operator sequences and suites that span single and fused operators. Distributed includes coordinated ranks or parallel devices on a single node.
+The figure contains **{len(plotted)} measurements**, including {narrow} at single-operator scope and {distributed} at multi-instance or distributed scope. Within each column, works run from earlier to later by work date. Preprints use their v1 submission date, PRs their opening date, and competition entries the public event date. Month-only dates retain the precision of the catalog. Horizontal spacing shows order. Variants of a work sit together, and a work evaluated at multiple scopes appears in each applicable column. Multi-kernel includes operator sequences and suites that span single and fused operators. Distributed includes coordinated ranks or parallel devices on a single node.
 
 The dashed **1×** line means parity with each point’s own baseline. Solid markers use expert implementations or production software. Faded markers use other comparators such as eager execution, compiler defaults, initial implementations or automated search. Squares identify pull request benchmarks, including unmerged submissions. Color indicates the first matching [Part I facet](agent-methods.md).{unknown_clause}
 
@@ -466,8 +469,8 @@ The dashed **1×** line means parity with each point’s own baseline. Solid mar
 
 Larger values indicate higher throughput or shorter runtime. Some papers report benchmark scores with fallback for failed runs. The notes identify the reported statistic or the source values used in our calculation. Ratios and geometric means computed here use the published precision and are rounded to at most four decimal places.
 
-| Scope | Plot label | Speedup | Baseline | Measurement | Evidence |
-|---|---|---:|---|---|---|
+| Scope | Work date | Plot label | Speedup | Baseline | Measurement | Evidence |
+|---|---|---|---:|---|---|---|
 {table}
 
 </details>"""

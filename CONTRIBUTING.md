@@ -104,6 +104,7 @@ are the team that maintains the list.
   > `tools/build.py` 的 `DERIVATION_NOTES` 登记支持的 `derivation`，生成 README 时会检查全部测量记录；出现表里没有的新值时会直接报错退出。所以新增一种派生方式，必须同时去 `DERIVATION_NOTES` 补一句说明。
 
 - 核过一手来源后，用 `verified_metric` 记录与历史单元格不同的原文报数，保留 `metric_raw` 供追溯。在 `source_note` 说明测量对象、硬件、统计口径和必要的限制，把直接支撑该数值的链接放在 `links` 首位。每个点的 `plot_label` 同时用于图和 README 核查表。
+- 散点图在各分区内按作品日期排序。在测量记录填 `work_date`（YYYY-MM-DD 或 YYYY-MM），缺省时沿用目录的 `date`。论文取预印本 v1 或发表日期，PR 取开单日，竞赛结果取公开活动日。若日期来自另一来源，在 `work_date_source` 记录链接；无可靠月份的作品排在末尾。同一作品默认用目录 ID 归组；同一分区内跨目录条目的同一作品变体可共用 `plot_group`。
 - `speedup_inputs` 让校验器复算派生值（保留四位小数）。`ratio` 填 `[分子, 分母]`，`pct` 填原始百分数，`geomean` 填各组倍数或成对的 `[分子, 分母]`。作者直接给的汇总数用 `single`，在来源说明中写清其统计方式。
 - `baseline_class` 三选一：`human_sota` / `non_sota` / `unknown`，**判定依据必须写在 `baseline_reason` 里**。核心口径：对照是生产项目当前的 `main`/`release` 分支，或官方实现、专家手调、cuBLAS/vLLM/TensorRT-LLM 这类成熟工程实现 → `human_sota`；对照是 `torch.compile`、PyTorch eager/reference、编译器默认配置、或单个前沿模型 → `non_sota`。
 - `selection` 三选一：`selected`（画点）/ `superseded`（同一作品同一 scope 已有更优候选，留在文件里可查）/ `excluded`（口径上不属于这张图，例如通用 agent 而非系统优化任务）。**不变式：同一个 `(entry_id, scope)` 至多一个 `selected`。** 同一个作品在不同 scope 各有一次测量是合法的，那是两个点。

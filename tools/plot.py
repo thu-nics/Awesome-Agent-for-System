@@ -89,10 +89,6 @@ NON_SOTA_ALPHA = 0.42
 MARKER_WORK = "o"
 MARKER_PR = "s"
 
-# How far a label box may reach into the left margin. The margin holds only the
-# y-axis caption, so a label that runs under it is still readable; the right
-# margin holds the legends, which must stay clear.
-LEFT_SPILL_PT = 34.0
 LABEL_PT_PER_CHAR = 0.62
 LABEL_BOX_EM = 1.35
 
@@ -128,40 +124,51 @@ def uncolored_facets(vocabulary: list[str]) -> list[str]:
     return sorted(set(vocabulary) - set(FACET_COLORS))
 
 
-def layout_x(points: list[dict]) -> None:
-    """Give every point an x inside its scope band.
-
-    The horizontal position carries no quantity — it exists so that two points
-    with nearly the same speedup do not land on top of each other. Points are
-    laid out in speedup order into slots that alternate between the two ends of
-    the band, which puts consecutive-by-y points as far apart as the band allows.
-    (The old script split each band by *operator similarity*, which looked like a
-    quantity and was neither documented nor reproducible.)
-    """
-    half = 0.34
+def layout_x(points: list[dict]) -> tuple[list[tuple[float, float]], list[tuple[float, str]]]:
+    """Return scope boundaries and month ticks on the four independent ordinal axes."""
+    bounds = []
+    ticks = []
+    left = 0.0
     for scope in SCOPE_ORDER:
-        band = sorted([p for p in points if p["scope"] == scope], key=lambda p: (-p["y"], p["label"]))
-        n = len(band)
-        if not n:
+        groups = pointslib.chronological_groups(points, scope)
+        count = sum(map(len, groups))
+        width = 7 + 0.7 * count  # Give the most populated scope more label room.
+        right = left + width
+        bounds.append((left, right))
+        slots = []
+        position = 0.0
+        for group in groups:
+            for i, point in enumerate(group):
+                position += 0.75 if i else 1.0
+                slots.append((position, point, (group[0]["date"] or "Undated")[:7]))
+
+        dates = {}
+        inset = max(1.4, 0.09 * width)
+        for slot, point, month in slots:
+            fraction = (slot - 1) / (position - 1) if count > 1 else 0.5
+            point["x"] = left + inset + (width - 2 * inset) * fraction
+            point["bounds"] = (left, right)
+            dates.setdefault(month, []).append(point["x"])
+        ticks.extend((sum(xs) / len(xs), month) for month, xs in dates.items())
+        left = right
+    return bounds, ticks
+
+
+def month_ticks(bounds, candidates, axes_width_pt):
+    """Keep endpoint months and any intermediate month with room for its label."""
+    ticks = []
+    min_gap = 45 * bounds[-1][1] / axes_width_pt
+    for left, right in bounds:
+        band = [(x, month) for x, month in candidates if left < x < right]
+        if len(band) <= 1:
+            ticks.extend(band)
             continue
-        index = SCOPE_ORDER.index(scope)
-        if n == 1:
-            offsets = [0.0]
-        else:
-            step = (2 * half) / (n - 1)
-            slots = [-half + i * step for i in range(n)]
-            # Order the slots so that item i and item i+1 sit at opposite ends.
-            ordered: list[float] = []
-            lo, hi = 0, n - 1
-            while lo <= hi:
-                ordered.append(slots[lo])
-                lo += 1
-                if lo <= hi:
-                    ordered.append(slots[hi])
-                    hi -= 1
-            offsets = ordered
-        for point, off in zip(band, offsets):
-            point["x"] = index + off
+        ticks.append(band[0])
+        for x, month in band[1:-1]:
+            if x - ticks[-1][0] >= min_gap and band[-1][0] - x >= min_gap:
+                ticks.append((x, month))
+        ticks.append(band[-1])
+    return ticks
 
 
 # --- labels ----------------------------------------------------------------
@@ -208,7 +215,6 @@ def place_labels(ax, points: list[dict], fontsize: float, fig_w: float, fig_h: f
     # line box is ~1.35 em. Underestimating either lets two boxes be declared
     # disjoint when they visibly touch.
     taken: list[tuple[float, float, float, float]] = []
-    ax_pt = (axes_w_pt, axes_h_pt)
     order = sorted(points, key=lambda p: (-p["y"], p["x"]))
     deferred: list[dict] = []
 
@@ -217,15 +223,13 @@ def place_labels(ax, points: list[dict], fontsize: float, fig_w: float, fig_h: f
         py = (math.log10(p["y"]) - math.log10(y0)) * pt_per_y
         w = len(p["label"]) * fontsize * LABEL_PT_PER_CHAR + 2
         h = fontsize * LABEL_BOX_EM
+        left, right = ((v - x0) * pt_per_x for v in p["bounds"])
         for dx, dy in candidates:
             bx0 = px + dx if dx > 0 else px + dx - w
             bx1 = bx0 + w
             by0 = py + dy if dy > 0 else py + dy - h
             by1 = by0 + h
-            # Labels may spill into the left margin (there is nothing there but
-            # the y-axis caption) but never past the right edge, where the
-            # legends sit.
-            if bx0 < -LEFT_SPILL_PT or bx1 > ax_pt[0] or by0 < 0 or by1 > ax_pt[1]:
+            if bx0 < left or bx1 > right or by0 < 0 or by1 > axes_h_pt:
                 continue
             box = (bx0, by0, bx1, by1)
             if any(not (box[2] < t[0] or box[0] > t[2] or box[3] < t[1] or box[1] > t[3])
@@ -274,12 +278,12 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
     plt.rcParams["font.family"] = "DejaVu Sans"
     plt.rcParams["axes.unicode_minus"] = False
 
-    layout_x(points)
+    bounds, candidates = layout_x(points)
 
-    fig_w, fig_h = 18.0, 12.0
+    fig_w, fig_h = 19.5, 11.5
     # The bottom margin has to clear the two-line "Multi-Instance / Distributed"
     # tick label *and* the axis caption *and* the five-line note below them.
-    rect = [0.055, 0.215, 0.755, 0.935]
+    rect = [0.062, 0.205, 0.795, 0.935]
     fig, ax = plt.subplots(figsize=(fig_w, fig_h))
     fig.subplots_adjust(left=rect[0], bottom=rect[1], right=rect[2], top=rect[3])
 
@@ -287,15 +291,15 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
     ymax = max(p["y"] for p in points)
     ax.set_yscale("log")
     ax.set_ylim(max(0.25, ymin / 1.5), ymax * 1.6)
-    ax.set_xlim(-0.5, len(SCOPE_ORDER) - 0.5)
+    ax.set_xlim(bounds[0][0], bounds[-1][1])
 
     # Band shading and separators: the x axis is four discrete buckets, so it
     # should not read as a continuous quantity.
-    for i in range(len(SCOPE_ORDER)):
+    for i, (left, right) in enumerate(bounds):
         if i % 2 == 0:
-            ax.axvspan(i - 0.5, i + 0.5, color="#f7f7f7", zorder=0)
-    for i in range(len(SCOPE_ORDER) - 1):
-        ax.axvline(i + 0.5, color="#dcdcdc", linewidth=1.0, zorder=1)
+            ax.axvspan(left, right, color="#f7f7f7", zorder=0)
+        if i:
+            ax.axvline(left, color="#c8c8c8", linewidth=1.0, zorder=1)
 
     # Jitter-free: two points never occupy the same (x, y) because the slot
     # layout gives each its own x within the band.
@@ -317,20 +321,20 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
     # every in-axes position at y≈1.0 is inside a band, and the bands at y=1 are
     # the busiest rows on the figure.
     ax.text(
-        len(SCOPE_ORDER) - 0.47, 1.0, "baseline (= 1×)",
+        1.008, 1.0, "baseline (= 1×)", transform=ax.get_yaxis_transform(),
         fontsize=12.5, color="#555555", va="center", ha="left", clip_on=False,
     )
 
     ax.yaxis.set_major_locator(FixedLocator(Y_TICKS))
     ax.set_yticklabels([f"{t:g}×" for t in Y_TICKS], fontsize=14)
     ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    ax.set_xticks(range(len(SCOPE_ORDER)))
-    ax.set_xticklabels([SCOPE_LABEL[s] for s in SCOPE_ORDER], fontsize=16)
-    ax.tick_params(axis="x", length=0, pad=8)
-    ax.set_xlabel(
-        "Scope of the optimization",
-        fontsize=16, fontweight="bold", labelpad=10,
-    )
+    ticks = month_ticks(bounds, candidates, fig_w * 72 * (rect[2] - rect[0]))
+    ax.set_xticks([x for x, _ in ticks])
+    ax.set_xticklabels([month for _, month in ticks], fontsize=9, color="#555555")
+    ax.tick_params(axis="x", length=3, pad=5)
+    for scope, (left, right) in zip(SCOPE_ORDER, bounds):
+        ax.text((left + right) / 2, -0.060, SCOPE_LABEL[scope], transform=ax.get_xaxis_transform(),
+                ha="center", va="top", fontsize=14, fontweight="bold")
     ax.set_ylabel("Speedup over stated baseline (log scale)", fontsize=16, fontweight="bold")
     ax.set_title(
         "Reported speedups by optimization scope",
@@ -390,6 +394,7 @@ def draw(points: list[dict], results: list[dict], out: Path) -> dict:
     # Hand-wrapped, not one long string: fig.text does not wrap, so an
     # over-long line runs off the canvas instead of over to the next line.
     note = "\n".join([
+        "Works run from earlier to later within each scope. Spacing shows date order. Variants of the same work sit together.",
         f"{n_sel} plotted measurements from {n_cand} candidate records. {n_excl} records excluded.",
         f"Solid: {n_human} comparisons with expert implementations or production software. "
         f"Faded: {n_non} other baselines" + (f" and {n_unknown} unclassified" if n_unknown else "") + ".",

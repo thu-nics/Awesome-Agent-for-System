@@ -19,6 +19,7 @@ first — fixing them one at a time through repeated runs is the slow way.
 
 from __future__ import annotations
 
+from datetime import date as calendar_date
 import json
 import math
 import statistics
@@ -309,6 +310,16 @@ def check_results(rows: list[tuple[int, dict]], entry_rows: list[tuple[int, dict
                 seen_id[rid] = lineno
         else:
             errors.append(f"{where}: 缺少非空的 `id`")
+
+        work_date = r.get("work_date")
+        if work_date is not None and not (isinstance(work_date, str) and _DATE.fullmatch(work_date)):
+            try:
+                if calendar_date.fromisoformat(work_date).isoformat() != work_date:
+                    raise ValueError
+            except (TypeError, ValueError):
+                errors.append(f"{where}: work_date must be YYYY-MM or YYYY-MM-DD")
+        if "plot_group" in r and not (isinstance(r["plot_group"], str) and r["plot_group"].strip()):
+            errors.append(f"{where}: plot_group must be a nonempty work name")
 
         entry_id = r.get("entry_id")
         if entry_id and entry_id not in entry_ids:
