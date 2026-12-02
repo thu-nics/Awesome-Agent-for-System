@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import itertools
 import json
 import re
 import sys
@@ -87,6 +88,7 @@ README_LINKED = ("Taxonomy", EFFECT_HEADING)
 DERIVATION_NOTES = {
     "single": "the cell is one speedup",
     "geomean": "the cell gave several speedups; their geometric mean is used",
+    "ratio": "ratio of two matched measurements or two scores against a common reference",
     "pct": "the cell is a percentage gain, converted as 1 + p%",
     "none": "the cell carries no speed figure, only a correctness or behavior claim",
     "unparsed": "the cell has digits in a shape that is not a parseable multiple",
@@ -211,9 +213,11 @@ def render_works_table(entries: list[dict], view: str, tags_key: str) -> str:
 
 
 def render_pr_table(entries: list[dict]) -> str:
+    """Render the Agent-Landed table from confirmed upstream merges."""
+    merged = [e for e in entries if (e.get("pr") or {}).get("merge_status") == "merged"]
     out = ["| Year | PR | Repo | Org | Level | Goal |", "|---|---|---|---|---|---|"]
-    for e in sort_entries(entries):
-        pr = e.get("pr") or {}
+    for e in sort_entries(merged):
+        pr = e["pr"]
         title = esc(e["title"])
         url = pr.get("url") or ""
         cell = f"[{title}]({url})" if url else title
@@ -430,23 +434,48 @@ def render_effect_section(tax: dict, entries: list[dict], results: list[dict]) -
     # same points the figure draws, so the sentence cannot outlive the picture.
     narrow = per_scope.get(pointslib.SCOPE_NARROWEST, 0)   # one operator, verified in isolation
     distributed = per_scope.get(pointslib.SCOPE_WIDEST, 0)
-    gray = pointslib.gray_breakdown(plotted)
-    unknown_clause = (
-        f" A further {unknown} could not be classified either way."
-        if unknown else ""
-    )
+    measurements = []
+    for scope in pointslib.scope_order(per_scope):
+        groups = pointslib.chronological_groups(plotted, scope)
+        for point in itertools.chain.from_iterable(groups):
+            row = point["row"]
+            links = row.get("links") or (point["entry"] or {}).get("links") or []
+            source = f"[source]({links[0]['url']})" if links else "—"
+            work = esc(point["label"])
+            work_date = point["date"] or "Undated"
+            if row.get("work_date_source"):
+                work_date = f"[{work_date}]({row['work_date_source']})"
+            note = row.get("source_note") or ""
+            if "speedup_inputs" in row:
+                reported = row.get("verified_metric") or row.get("metric_raw")
+                if reported:
+                    note = f"{reported.rstrip('.')}. {note}".strip()
+            note = note or row.get("metric_raw") or "—"
+            measurements.append(
+                f"| {scope} | {work_date} | {work} | {point['y']:g}× | {esc(row.get('baseline_raw') or '—')} | "
+                f"{esc(note)} | {source} |"
+            )
+    table = "\n".join(measurements)
+    unknown_clause = f" {unknown} comparisons have an unclassified baseline." if unknown else ""
 
     return f"""## {EFFECT_HEADING}
 
-![Speedups reported by agents on systems tasks, relative to human SOTA]({FIGURE})
+![Speedups on systems tasks relative to each measurement's stated baseline]({FIGURE})
 
-Agents are already beating tuned human implementations on systems work. This figure maps where. Horizontal position is the **scope** a method works at, narrowest on the left; vertical position is its **speedup over human SOTA** on a log scale. The dashed line at `1.0×` is human SOTA itself, so a point above it beat the best human-written implementation it was compared against.
+The figure contains **{len(plotted)} measurements**, including {narrow} at single-operator scope and {distributed} at multi-instance or distributed scope. Within each column, works run from earlier to later by work date. Preprints use their v1 submission date, PRs their opening date, and competition entries the public event date. Month-only dates retain the precision of the catalog. Horizontal spacing shows order. Variants of a work sit together, and a work evaluated at multiple scopes appears in each applicable column. Multi-kernel includes operator sequences and suites that span single and fused operators. Distributed includes coordinated ranks or parallel devices on a single node.
 
-**The results thin out as the scope widens.** {narrow} of the {len(plotted)} points target a single kernel — one operator, specifiable and verifiable in isolation — and only {distributed} reach a distributed system. Progress is densest exactly where the problem is smallest; the open question is no longer whether an agent can beat a human kernel, but how far up the stack that carries.
+The dashed **1×** line means parity with each point’s own baseline. Solid markers use expert implementations or production software. Faded markers use other comparators such as eager execution, compiler defaults, initial implementations or automated search. Squares identify pull request benchmarks, including unmerged submissions. Colors identify the first [agent method tag](agent-methods.md) assigned to each work. Gray marks measurements with no assigned method tag.{unknown_clause}
 
-Faded points were measured against something other than a tuned human implementation — `torch.compile`, PyTorch eager, a compiler's defaults. Gray points are work the [Part I tags](agent-methods.md) do not reach: agent-landed pull requests, entries filed only under Part II or III, and work not yet in the catalog.{unknown_clause}
+<details>
+<summary>Measurements, baselines and sources ({len(plotted)} points)</summary>
 
-**Every value is the authors' own.** Reported on their hardware, at their shapes, against a baseline of their own choosing — never the largest of several numbers they gave. This is a map of what has been claimed, not a benchmark."""
+Larger values indicate higher throughput or shorter runtime. Some papers report benchmark scores with fallback for failed runs. The notes identify the reported statistic or the source values used in our calculation. Ratios and geometric means computed here use the published precision and are rounded to at most four decimal places.
+
+| Scope | Work date | Plot label | Speedup | Baseline | Measurement | Evidence |
+|---|---|---|---:|---|---|---|
+{table}
+
+</details>"""
 
 
 # --- document --------------------------------------------------------------
@@ -577,7 +606,7 @@ def build_part(tax: dict, entries: list[dict], part: str,
         for section in p["sections"]:
             blocks.append(f"## {section['name']}\n\n*{section['blurb']}*")
             if section.get("kind") == "pr":
-                blocks.append(render_pr_table([e for e in entries if e.get("pr")]))
+                blocks.append(render_pr_table(entries))
                 continue
             rows = [e for e in entries
                     if e.get(view) and e[view].get("section") == section["name"]]

@@ -69,7 +69,7 @@ are the team that maintains the list.
     "provenance": "primary", "contributors": ["你的名字"], "talks": null, "raw_classification": null, "notes": null, "_migrate": null}
    ```
 
-   - **视图归属 = 哪个块非空**：有 `part1` 就进 Part I，有 `part2` 就进 Part II，有 `part3` 就进 Part III，有 `pr` 就进「Agent-Landed PRs」。跨视图就同时填多个块，**但只写一行**。
+   - **视图归属 = 哪个块非空**：有 `part1` 就进 Part I，有 `part2` 就进 Part II，有 `part3` 就进 Part III，已核实上游合入且 `pr.merge_status` 为 `merged` 才进「Agent-Landed PRs」。上游 PR 关闭后仍可能未合入，请按 GitHub 的 `merged_at` 核实合入状态。跨视图就同时填多个块，**但只写一行**。
    - `date`：`YYYY-MM`，**只到月**，不知道就写 `null`。不要写日。汇总表那列虽然是 datetime，但 554 行里有 318 行落在当月 1 号——填表人只记得月份，日子是占位符；剩下的是 `2026年07月`、`2025.9`、`2026-05-22 to 2026-05-23` 这类根本不带日的文本。README 顶部的 `covers` 徽章由这个字段推出来（取最早和最新各一条），写日就是在编造精度。
    - `year` 与 `date` 不必一致到月份：`year` 是该作品**由哪个视图显示**的年份，`date` 是它**第一次出现**的时间。跨年合并（同一作品去年是 arXiv、今年中了会）时前者取正式会议年、后者取最早那次。
    - `levels`：`L1`/`L2`/`L3`/`L4` 的子集，多层就写多层，例如 `["L2","L3"]`。
@@ -96,12 +96,16 @@ are the team that maintains the list.
 - `metric_raw` **原样抄**汇总表单元格，不四舍五入、不择优。派生出来的数值放 `speedup`，派生方式记在 `derivation`：
   - `single`：单元格就是一个倍数；
   - `geomean`：单元格给了多个倍数，取几何平均（如 `3.2× / 2.1×`）；
+  - `ratio`：同条件的两个耗时、吞吐量或基于同一参考的汇总成绩相除，分子在前。
   - `pct`：百分比增幅，按 `1 + p%` 换算；
   - `none`：没有速度指标，只给了正确性/行为描述，**不提数**；
   - `unparsed`：有数字但形态不是可解析的倍数。
 
-  > `tools/build.py` 的 `DERIVATION_NOTES` 会**逐个列出**每种 `derivation` 出现在 README 的口径说明里；出现表里没有的新值时会直接报错退出。所以新增一种派生方式，必须同时去 `DERIVATION_NOTES` 补一句说明。
+  > `tools/build.py` 的 `DERIVATION_NOTES` 登记支持的 `derivation`，生成 README 时会检查全部测量记录；出现表里没有的新值时会直接报错退出。所以新增一种派生方式，必须同时去 `DERIVATION_NOTES` 补一句说明。
 
+- 核过一手来源后，用 `verified_metric` 记录与历史单元格不同的原文报数，保留 `metric_raw` 供追溯。在 `source_note` 说明测量对象、硬件、统计口径和必要的限制，把直接支撑该数值的链接放在 `links` 首位。每个点的 `plot_label` 同时用于图和 README 核查表。
+- 散点图在各分区内按作品日期排序。在测量记录填 `work_date`（YYYY-MM-DD 或 YYYY-MM），缺省时沿用目录的 `date`。论文取预印本 v1 或发表日期，PR 取开单日，竞赛结果取公开活动日。若日期来自另一来源，在 `work_date_source` 记录链接；无可靠月份的作品排在末尾。同一作品默认用目录 ID 归组；同一分区内跨目录条目的同一作品变体可共用 `plot_group`。
+- `speedup_inputs` 让校验器复算派生值（保留四位小数）。`ratio` 填 `[分子, 分母]`，`pct` 填原始百分数，`geomean` 填各组倍数或成对的 `[分子, 分母]`。作者直接给的汇总数用 `single`，在来源说明中写清其统计方式。
 - `baseline_class` 三选一：`human_sota` / `non_sota` / `unknown`，**判定依据必须写在 `baseline_reason` 里**。核心口径：对照是生产项目当前的 `main`/`release` 分支，或官方实现、专家手调、cuBLAS/vLLM/TensorRT-LLM 这类成熟工程实现 → `human_sota`；对照是 `torch.compile`、PyTorch eager/reference、编译器默认配置、或单个前沿模型 → `non_sota`。
 - `selection` 三选一：`selected`（画点）/ `superseded`（同一作品同一 scope 已有更优候选，留在文件里可查）/ `excluded`（口径上不属于这张图，例如通用 agent 而非系统优化任务）。**不变式：同一个 `(entry_id, scope)` 至多一个 `selected`。** 同一个作品在不同 scope 各有一次测量是合法的，那是两个点。
 - `id` 是**位置派生**的（`result:<work_label 归一化前 40 字>-<序号>`，先排序再编号）。给已有作品插一条新测量会让同组后面几条的序号挪位，**所以要么重跑整个 results 生成流程，要么手工改 `id` 并保证全文件唯一**。
@@ -141,7 +145,7 @@ python3 tools/plot.py             # → images/efficiency-scatter.png（效果�
 - **`tools/from_row.py` 不存在。** 「粘一行 Excel → 合法 JSONL」的小工具没写，手工录入的 `id` 得自己按上表推。
 - **没有 PR 模板**。
 - 图的哈希目前只是**记录**：`figure_source_sha256` 会写进 `data/config.json`，但没有东西去比对它。
-- Part I 的 facet 词表盖不到全部条目：效果图上有 24 个点是灰色，原因写在图的脚注和 README 的口径说明里（10 个 agent-landed PR、7 个只列在 Part II/III 的条目、7 个还没并入目录的测量）。给这些条目补 `facets` 是数据活，不是绘图活；**没有把握就别硬贴标签**，灰色本身就是在说「缺分类」。
+- 效果图中，灰点表示该工作在目录里尚无对应的 Agent Methods 标签。图例括号内是各类的测量点数。
 
 ## 关于迁移期
 

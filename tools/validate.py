@@ -19,7 +19,10 @@ first — fixing them one at a time through repeated runs is the slow way.
 
 from __future__ import annotations
 
+from datetime import date as calendar_date
 import json
+import math
+import statistics
 import re
 import sys
 from pathlib import Path
@@ -262,6 +265,34 @@ def check_entries(tax: dict, rows: list[tuple[int, dict]],
                         errors.append(f"{where}: talks[{i}] 缺 `title`")
 
 
+def calculated_speedup(method: str, inputs) -> float:
+    """Recompute an audited ratio from source values in numerator-first order."""
+    def number(value):
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError("expected a finite number")
+        return value
+
+    def positive(value):
+        value = number(value)
+        if value <= 0:
+            raise ValueError("speedup factors must be positive")
+        return value
+
+    def ratio(pair):
+        if not isinstance(pair, list) or len(pair) != 2:
+            raise ValueError("expected a numerator and denominator")
+        return positive(pair[0]) / positive(pair[1])
+
+    if method == "pct":
+        return positive(1 + number(inputs) / 100)
+    if method == "ratio":
+        return ratio(inputs)
+    if method == "geomean" and isinstance(inputs, list) and inputs:
+        return statistics.geometric_mean(ratio(x) if isinstance(x, list) else positive(x)
+                                         for x in inputs)
+    raise ValueError(f"invalid inputs for {method!r}")
+
+
 def check_results(rows: list[tuple[int, dict]], entry_rows: list[tuple[int, dict]],
                   errors: list[str]) -> None:
     entry_ids = {e.get("id") for _, e in entry_rows}
@@ -279,6 +310,16 @@ def check_results(rows: list[tuple[int, dict]], entry_rows: list[tuple[int, dict
                 seen_id[rid] = lineno
         else:
             errors.append(f"{where}: 缺少非空的 `id`")
+
+        work_date = r.get("work_date")
+        if work_date is not None and not (isinstance(work_date, str) and _DATE.fullmatch(work_date)):
+            try:
+                if calendar_date.fromisoformat(work_date).isoformat() != work_date:
+                    raise ValueError
+            except (TypeError, ValueError):
+                errors.append(f"{where}: work_date must be YYYY-MM or YYYY-MM-DD")
+        if "plot_group" in r and not (isinstance(r["plot_group"], str) and r["plot_group"].strip()):
+            errors.append(f"{where}: plot_group must be a nonempty work name")
 
         entry_id = r.get("entry_id")
         if entry_id and entry_id not in entry_ids:
@@ -308,6 +349,14 @@ def check_results(rows: list[tuple[int, dict]], entry_rows: list[tuple[int, dict
                 f"{where}: `speedup` 应为 null 当且仅当 derivation 是 "
                 f"none/unparsed；现在是 {r.get('speedup')!r} / {derivation!r}"
             )
+
+        if "speedup_inputs" in r:
+            try:
+                expected = calculated_speedup(derivation, r["speedup_inputs"])
+                if not math.isclose(r["speedup"], expected, rel_tol=0, abs_tol=0.000050001):
+                    errors.append(f"{where}: speedup differs from source inputs ({expected:.6g})")
+            except (ValueError, TypeError, ArithmeticError) as exc:
+                errors.append(f"{where}: invalid speedup_inputs ({exc})")
 
         selection = r.get("selection")
         if selection not in SELECTIONS:

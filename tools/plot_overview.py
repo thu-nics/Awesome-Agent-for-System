@@ -117,7 +117,7 @@ def build_branches(tax: dict, rows: list[dict]) -> list[dict]:
         {"name": "How it was published", "note": f"all {n} works, one bar each",
          "leaves": rank(published), "denom": n},
         {"name": "Which system it targets",
-         "note": f"the {sum(p2.values())} in Part II, less {n_pr} agent-landed PRs",
+         "note": f"{sum(p2.values())} domain entries, {n_pr} PR records excluded",
          "leaves": rank(sections), "denom": sum(p2.values())},
         {"name": "What the agent does", "note": f"the {n_part1} in Part I, multi-label",
          "leaves": rank(facet_rows), "denom": sum(facets.values())},

@@ -1,4 +1,4 @@
-"""Regression coverage for institution-only Org cells.
+"""Regression coverage for catalog table rendering.
 
 Run with: python3 -m unittest discover -s tools -p 'test_*.py'
 """
@@ -32,7 +32,8 @@ class OrganizationRenderingTests(unittest.TestCase):
             "id": "slug:2026-example", "title": "Example Work", "year": 2026,
             "institutions": ["Example University"], "authors": ["Ada Example"],
             "org_raw": "Ada Example — Old Organization",
-            "pr": {"url": "https://example.org/pr/1", "repo_display": "example/repo"},
+            "pr": {"url": "https://example.org/pr/1", "repo_display": "example/repo",
+                   "merge_status": "merged"},
         }
         tables = [render_works_table([entry], view, tags) for view, tags in
                   (("part1", "facets"), ("part2", "goals"), ("part3", "measures"))]
@@ -42,6 +43,24 @@ class OrganizationRenderingTests(unittest.TestCase):
                 self.assertIn("| Example University |", table)
                 self.assertNotIn("Ada Example", table)
                 self.assertNotIn("Old Organization", table)
+
+
+class LandedPRTests(unittest.TestCase):
+    def test_only_confirmed_merges_are_published(self):
+        def entry(title, **metadata):
+            return {"id": title, "title": title, "year": 2026,
+                    "pr": {"url": f"https://example.org/{title}", **metadata}}
+
+        merged = entry("accepted", state="closed", merge_status="merged")
+        others = [entry("declined", state="closed", merge_status="unmerged"),
+                  entry("pending", state="open", merge_status="unmerged"),
+                  entry("legacy", state="closed"), entry("unknown", merge_status="unknown"),
+                  {"title": "paper", "pr": None}]
+        table = render_pr_table([merged, *others])
+        self.assertIn("[accepted](https://example.org/accepted)", table)
+        for other in others:
+            with self.subTest(title=other["title"]):
+                self.assertNotIn(other["title"], table)
 
 
 if __name__ == "__main__":

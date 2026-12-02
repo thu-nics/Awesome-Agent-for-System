@@ -71,6 +71,23 @@ def facets_of(entry: dict | None) -> list[str]:
     return list(((entry or {}).get("part1") or {}).get("facets") or [])
 
 
+def short_label(row: dict) -> str:
+    label = row.get("plot_label")
+    if label:
+        return label
+    text = row["work_label"].strip()
+    # "[moe training] Foo: bar" → strip the repo prefix, keep the first clause.
+    text = text.split("] ", 1)[1] if text.startswith("[") and "] " in text else text
+    for sep in (": ", "："):
+        if sep in text:
+            text = text.split(sep)[0]
+            break
+    for sep in ("（", "("):
+        if sep in text:
+            text = text.split(sep)[0]
+    return text.strip()[:30]
+
+
 def collect_points(results: list[dict], entries: list[dict],
                    vocabulary: list[str]) -> tuple[list[dict], list[dict]]:
     """Attach every plottable measurement to its entry.
@@ -105,6 +122,8 @@ def collect_points(results: list[dict], entries: list[dict],
         facets = [f for f in facets_of(entry) if f in set(vocabulary)]
         points.append({
             "row": row,
+            "label": short_label(row),
+            "date": row.get("work_date") or (entry or {}).get("date"),
             "entry": entry,
             "linked": linked,
             "facets": facets,
@@ -116,6 +135,24 @@ def collect_points(results: list[dict], entries: list[dict],
     points.sort(key=lambda p: (p["scope"], -p["y"], p["row"]["id"]))
     dropped.sort(key=lambda r: r["id"])
     return points, dropped
+
+
+def chronological_groups(points: list[dict], scope: str) -> list[list[dict]]:
+    """Order works within a scope by their earliest dated point, with variants together."""
+    groups = {}
+    for p in points:
+        if p["scope"] == scope:
+            row = p["row"]
+            work = (row.get("plot_group") or (p["entry"] or {}).get("id")
+                    or row.get("entry_id") or ids.normalize_title(row["work_label"]))
+            groups.setdefault(work, []).append(p)
+
+    def order(p):
+        # ISO dates sort lexically; undated works follow all dated works.
+        return (p["date"] is None, p["date"] or "", p["label"].casefold(), p["row"]["id"])
+
+    ordered = [sorted(group, key=order) for group in groups.values()]
+    return sorted(ordered, key=lambda group: order(group[0]))
 
 
 def gray_breakdown(points: list[dict]) -> dict:
