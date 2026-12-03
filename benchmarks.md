@@ -114,7 +114,7 @@
 
 | Year | Work | Venue | Org | Level | Tags | Links |
 |---|---|---|---|---|---|---|
-| 2026 | AIChilles | Tech Report | UCB Sky | `L1` `L2` | `Correctness` `Modeling & Reasoning` | [blog](https://ucbskyadrs.github.io/blog/aichilles/) |
+| 2026 | AIChilles | Tech Report | University of Maryland, College Park / Carnegie Mellon University | `L1` `L2` | `Correctness` `Modeling & Reasoning` | [blog](https://ucbskyadrs.github.io/blog/aichilles/) |
 | 2026 | EdgeBench: Unveiling Scaling Laws of Learning from Real-World Environments | arXiv | ByteDance Seed | `L1` | `End-to-End Tasks` `Efficiency & Performance` | [paper](https://arxiv.org/abs/2607.05155) · [blog](https://edge-bench.org/) · [code](https://github.com/ByteDance-Seed/EdgeBench) |
 | 2026 | FrontierCS 2: A Benchmark for Computer Science R&D | arXiv | UC Berkeley | `L2` | `End-to-End Tasks` `Correctness` `Code Generation` | [paper](https://arxiv.org/abs/2610.29932) |
 | 2026 | ISO-Bench: Benchmarking Multimodal Causal Reasoning in Visual-Language Models through Procedural Plans | GEM 2026 (also arXiv) | Stony Brook University | `L1` | `Modeling & Reasoning` | [paper](https://aclanthology.org/2026.gem-main.68/) · [paper](https://arxiv.org/abs/2507.23135) · [blog](https://aclanthology.org/events/gem-2026/) · [blog](https://huggingface.co/datasets/StonyBrookNLP/ISO-Bench) |

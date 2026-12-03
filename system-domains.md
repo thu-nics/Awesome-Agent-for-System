@@ -80,7 +80,7 @@
 | 2026 | KForge: LLM-Driven Cross-Platform Kernel Generation for AI Accelerators | ISCA 2026 MLArchSys (also ICML 2026 DL4C) | Gimlet Labs | `L2` | `Runtime Efficiency` | [paper](https://arxiv.org/abs/2606.02963) · [blog](https://sites.google.com/view/mlarchsys/isca-2026) · [blog](https://dl4c.github.io/papers/) |
 | 2026 | LLM-Generated CUDA Kernels: Are We There Yet? | NVIDIA GTC 2026 | NVIDIA / Meta Platforms | `L2` `L3` | `Runtime Efficiency` `Correctness & Reliability` `Evaluation` | [blog](https://research.nvidia.com/benchmarks/sol-execbench/blog/introducing-sol-execbench) · [blog](https://www.nvidia.com/en-us/on-demand/session/gtc26-s81653/) |
 | 2026 | LLM4LLM: Bridging Kernel Benchmarks and Real Deployment via Closed-Loop Agentic Optimization | EMNLP 2026 Main | Xidian University / Zhongguancun Academy / Zhongguancun Institute of Artificial Intelligence / National Key Laboratory of Advanced Communication Networks | `L2` `L3` | `Runtime Efficiency` | [paper](https://arxiv.org/abs/2608.21836) · [code](https://github.com/hzeng2000/LLM4LLM) |
-| 2026 | MakoraGenerate | Tech Report | UCB Sky | `L2` | `Runtime Efficiency` | [blog](https://ucbskyadrs.github.io/blog/makora/) |
+| 2026 | MakoraGenerate | Tech Report | Makora | `L2` | `Runtime Efficiency` | [blog](https://ucbskyadrs.github.io/blog/makora/) |
 | 2026 | MAX on Blackwell + Mojo Kernel Porting | Blog | Modular | `L3` | `Agent-Friendliness` | [blog](https://www.modular.com/blog/modular-at-nvidia-gtc-2026-max-on-blackwell-mojo-kernel-porting-and-deepseek-v3-on-b200) |
 | 2026 | Metal-Sci: A Scientific Compute Benchmark for Evolutionary LLM Kernel Search on Apple Silicon | ICML 2026 DL4C | Komorebi AI Technologies | `L2` | `Evaluation` `Runtime Efficiency` | [paper](https://arxiv.org/abs/2605.09708) · [blog](https://icml.cc/virtual/2026/workshop/54074) · [blog](https://dl4c.github.io/papers/) |
 | 2026 | MindSpore AKG Meetup: intelligent operator generation and multi-agent optimization | MindSpore AKG Meetup Beijing | — | `L2` | `Runtime Efficiency` `Agent-Friendliness` | [blog](https://www.mindspore.cn/news/zh/2026-4-30) |
@@ -209,7 +209,7 @@
 |---|---|---|---|---|---|---|
 | 2026 | 3rd International Workshop on Data Management Opportunities in Bringing Agents with Graph Data (Agents+Graphs) | VLDB 2026 Agents+Graphs | — | `L2` `L3` | `Agent-Friendliness` `Runtime Efficiency` | [blog](https://vldb.org/2026/workshops.html) · [blog](https://seucoin.github.io/workshop/ag2026/) |
 | 2026 | AgileLog: A Forkable Shared Log for Agents on Data Streams | SOSP | University of Illinois Urbana-Champaign | `L3` `L4` | `Runtime Efficiency` `Correctness & Reliability` `Agent-Friendliness` | [paper](https://doi.org/10.1145/3830418.3843875) · [paper](https://arxiv.org/abs/2604.14590) |
-| 2026 | Bespoke OLAP | Tech Report | UCB Sky | `L2` `L4` | `Runtime Efficiency` | [blog](https://ucbskyadrs.github.io/blog/bespoke-olap/) |
+| 2026 | Bespoke OLAP | Tech Report | TU Darmstadt | `L2` `L4` | `Runtime Efficiency` | [blog](https://ucbskyadrs.github.io/blog/bespoke-olap/) |
 | 2026 | Evaluating the Practical Effectiveness of LLM-Driven Index Tuning on Microsoft SQL Server | Proceedings of the VLDB Endowment (also arXiv) | Microsoft | `L2` | `Runtime Efficiency` | [paper](https://doi.org/10.14778/3827998.3828015) · [paper](https://arxiv.org/abs/2603.09181) |
 | 2026 | JetStream: Generating Verified Query Accelerators for Existing Database Systems | arXiv | MIT CSAIL | `L2` `L3` | `Runtime Efficiency` `Correctness & Reliability` | [paper](https://arxiv.org/abs/2610.20527) · [paper](https://arxiv.org/abs/2608.22476) |
 | 2026 | Workshop on Systems for Data-centric Agents with Human-in-the-loop (DASHSys) | VLDB 2026 DASHSys | — | `L3` | `Agent-Friendliness` | [blog](https://vldb.org/2026/workshops.html) · [blog](https://dashsys-workshop-vldb.github.io/) |
@@ -456,7 +456,7 @@
 
 | Year | Work | Venue | Org | Level | Tags | Links |
 |---|---|---|---|---|---|---|
-| 2026 | Agent Native（让世界适应 Agent） | Blog | — | `L3` `L4` | `Agent-Friendliness` | [blog](https://zhuanlan.zhihu.com/p/2044384810550965030) |
+| 2026 | Agent Native（让世界适应 Agent） | Blog | HKU | `L3` `L4` | `Agent-Friendliness` | [blog](https://zhuanlan.zhihu.com/p/2044384810550965030) |
 | 2026 | AI Systems Summer School 2026: Agentic AI for AI Infra | Agentic4Systems Summer School | — | `L2` `L3` `L4` | `Runtime Efficiency` `Agent-Friendliness` `Engineering Efficiency` `Correctness & Reliability` | [blog](https://llm4eda.org/en/) |
 | 2026 | Architecture 2.0: Workshop on Agentic AI for Computing Systems Design | ISCA 2026 Architecture 2.0 | — | `L2` `L3` `L4` | `Runtime Efficiency` `Engineering Efficiency` `Agent-Friendliness` `Correctness & Reliability` | [blog](https://harvard-edge.github.io/isca-26-arch-2-workshop/) |
 | 2026 | Architecture 2.0: Workshop on AI for Computing Systems Design | ASPLOS 2026 Architecture 2.0 | — | `L2` | `Engineering Efficiency` `Correctness & Reliability` `Evaluation` `Runtime Efficiency` | [blog](https://harvard-edge.github.io/asplos-26-arch-2-workshop/) · [blog](https://www.asplos-conference.org/asplos2026/workshops-and-tutorials.html) |
