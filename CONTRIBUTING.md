@@ -74,7 +74,8 @@ are the team that maintains the list.
    - `year` 与 `date` 不必一致到月份：`year` 是该作品**由哪个视图显示**的年份，`date` 是它**第一次出现**的时间。跨年合并（同一作品去年是 arXiv、今年中了会）时前者取正式会议年、后者取最早那次。
    - `levels`：`L1`/`L2`/`L3`/`L4` 的子集，多层就写多层，例如 `["L2","L3"]`。
    - `institutions`：只填工作所属机构，不混入作者或报告人姓名。README 的 Org 列只渲染这个字段；作者信息保存在 `authors`，报告人可保存在 `talks[].speakers`。机构应以该工作发表时的一手来源为准，不用作者现任单位或 workshop 赞助商代替。无法核实就填 `[]`，显示为 `—`。`org_raw` 是迁移遗留字段，不再用于展示；整理旧记录时把机构和姓名分别归位，再将它设为 `null`。
-   - 收录整场 workshop 或 tutorial 时，若有多个机构参与，`institutions` 先填 `[]`。在 `links` 中附上该届活动的官网或议程；只有大会总议程时，链接到列出该活动的页面。单独收录的论文或报告按其作者署名填写机构，并保留作品链接。
+   - 整场活动的汇总条目（如大会、论坛、竞赛或 workshop 议程）将 `authors` 和 `institutions` 都留为 `[]`。在 `links` 中附上该届活动的官网、议程或官方回顾。如果只有大会总议程，链接到列出该活动的页面。分场讲者可记录在 `talks[].speakers`。单独收录的论文、报告或参赛作品保留作品链接，并按署名填写作者和机构。由多家机构共同讲授的 tutorial 可保留讲者署名，机构先留空。
+   - 一手来源明确署名为独立研究者时，在 `authors` 中保留姓名。作者均为独立研究者时，`institutions` 留为 `[]`。有其他合著者时，按署名填写其机构。按上述约定留空的字段不计入缺失清单。
    - `links`：`kind` 只有 `paper`/`blog`/`code` 三种；`source` 是链接类型（`arxiv`/`doi`/`openreview`/`acl`/`usenix`/`github`/`primary`/`program`/`publisher`），`tools/lib/ids.py` 的 `link_source()` 按 URL 判，拿不准就照抄同类条目的写法。
    - `venue_occurrences`：同一个作品在别处也出现过（会议之外的 workshop、预印本）时填在这里，例如 `[{"venue": "ICLR 2025 DL4C", "venue_type": "workshop", "year": 2025}]`。README 的 Venue 列会渲染成 `ICLR (also ICLR 2025 DL4C)`。**不要为它再开第二行。**
    - 三套 tag 分开放，**不要混**：`part1.facets`（Part I 用）、`part2.goals`（Part II 用）、`part3.measures`（Part III 用）。取值只能从 `data/taxonomy.json` 的 `vocabularies` 里挑，语义不同但字面撞车的（Part II 的 `Evaluation` vs Part I 的 `Verification & Evaluation`）不是同一个东西。
