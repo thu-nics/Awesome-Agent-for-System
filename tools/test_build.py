@@ -1,11 +1,31 @@
-"""Regression coverage for catalog table rendering.
+"""Regression coverage for catalog page generation.
 
 Run with: python3 -m unittest discover -s tools -p 'test_*.py'
 """
 
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 from build import render_org, render_pr_table, render_works_table
+
+
+class GeneratedPageTests(unittest.TestCase):
+    def test_crlf_page_fails_build_check(self):
+        with TemporaryDirectory() as directory:
+            command = [sys.executable, str(Path(__file__).with_name("build.py")),
+                       "--out-dir", directory]
+            subprocess.run([*command, "--write"], capture_output=True, check=True)
+            page = Path(directory) / "agent-methods.md"
+            contents = page.read_bytes()
+            self.assertNotIn(b"\r", contents)
+            page.write_bytes(contents.replace(b"\n", b"\r\n"))
+
+            result = subprocess.run([*command, "--check"], capture_output=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"agent-methods.md", result.stderr)
 
 
 class OrganizationRenderingTests(unittest.TestCase):
