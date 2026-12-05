@@ -412,7 +412,7 @@
 | 2025 | Evaluating the Efficacy of LLM-Based Reasoning for Multiobjective HPC Job Scheduling | SC 2025 WORKS (also arXiv) | University of Tennessee, Knoxville / ORNL / Argonne National Laboratory / USC | `L2` | `Runtime Efficiency` | [paper](https://doi.org/10.1145/3731599.3767584) · [paper](https://arxiv.org/abs/2506.02025) · [blog](https://sc25.conference-program.com/presentation/?id=ws_worksp118&sess=sess208) |
 | 2025 | Frontiers in Generative AI for HPC Science and Engineering | SC 2025 FGAI | — | `L2` | `Runtime Efficiency` | [blog](https://sc25.conference-program.com/presentation/?id=wksp125&sess=sess209) · [blog](https://sc25.conference-program.com/) |
 | 2025 | Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces | ICML (also NeurIPS 2025 DL4C) | Stanford University / Intel / NVIDIA / Nanjing University | `L2` `L3` | `Runtime Efficiency` `Agent-Friendliness` | [paper](https://openreview.net/forum?id=DFplmbCyR4) · [blog](https://icml.cc/virtual/2025/49872) · [paper](https://arxiv.org/abs/2410.15625) · [blog](https://dl4c.github.io/papers/) |
-| 2022 | AlphaTensor | Nature | Google DeepMind | `L2` | `Runtime Efficiency` | [paper](https://www.nature.com/articles/s41586-022-05172-4) · [blog](https://deepmind.google/blog/discovering-novel-algorithms-with-alphatensor/) · [code](https://github.com/google-deepmind/alphatensor) |
+| 2022 | AlphaTensor | Nature | DeepMind | `L2` | `Runtime Efficiency` | [paper](https://www.nature.com/articles/s41586-022-05172-4) · [blog](https://deepmind.google/blog/discovering-novel-algorithms-with-alphatensor/) · [code](https://github.com/google-deepmind/alphatensor) |
 
 ## Security & Testing
 

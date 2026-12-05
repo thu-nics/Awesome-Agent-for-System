@@ -81,7 +81,7 @@
 | 2025 | Sustainable Control of Geo-Distributed Datacenters by Distilling Numerical Experts into Adaptive LLM Agents | NeurIPS 2025 ML for Systems | Hewlett Packard Enterprise | `L2` | `Domain-Specific Agents` `RL & Training` | [paper](https://openreview.net/forum?id=yvikkn0OD3) · [blog](https://neurips.cc/virtual/2025/129088) |
 | 2024 | Machine Learning for Systems | NeurIPS 2024 ML for Systems | — | `L2` | `Multi-Agent Systems` `RL & Training` `Domain-Specific Agents` | [blog](https://neurips.cc/virtual/2024/workshop/84699) |
 | 2023 | AlphaDev | Nature | Google DeepMind | `L2` | `RL & Training` `Search & Evolution` `Domain-Specific Agents` | [paper](https://www.nature.com/articles/s41586-023-06004-9) · [blog](https://deepmind.google/blog/alphadev-discovers-faster-sorting-algorithms/) · [code](https://github.com/google-deepmind/alphadev) |
-| 2022 | AlphaTensor | Nature | Google DeepMind | `L2` | `RL & Training` `Search & Evolution` `Domain-Specific Agents` | [paper](https://www.nature.com/articles/s41586-022-05172-4) · [blog](https://deepmind.google/blog/discovering-novel-algorithms-with-alphatensor/) · [code](https://github.com/google-deepmind/alphatensor) |
+| 2022 | AlphaTensor | Nature | DeepMind | `L2` | `RL & Training` `Search & Evolution` `Domain-Specific Agents` | [paper](https://www.nature.com/articles/s41586-022-05172-4) · [blog](https://deepmind.google/blog/discovering-novel-algorithms-with-alphatensor/) · [code](https://github.com/google-deepmind/alphatensor) |
 
 ## Search & Evolution
 
@@ -154,7 +154,7 @@
 | 2024 | AutoOS: Make Your OS More Powerful by Exploiting Large Language Models | ICML (also arXiv) | ICT CAS / UCAS / ISCAS | `L2` | `Domain-Specific Agents` `Search & Evolution` | [paper](https://proceedings.mlr.press/v235/chen24at.html) · [code](https://github.com/QiMeng-IPRC/AutoOS) |
 | 2024 | The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery | arXiv | Sakana AI / University of Oxford / University of British Columbia / Vector Institute | `L1` | `Search & Evolution` `Domain-Specific Agents` | [paper](https://arxiv.org/abs/2408.06292) · [blog](https://sakana.ai/ai-scientist/) · [code](https://github.com/SakanaAI/AI-Scientist) |
 | 2023 | AlphaDev | Nature | Google DeepMind | `L2` | `RL & Training` `Search & Evolution` `Domain-Specific Agents` | [paper](https://www.nature.com/articles/s41586-023-06004-9) · [blog](https://deepmind.google/blog/alphadev-discovers-faster-sorting-algorithms/) · [code](https://github.com/google-deepmind/alphadev) |
-| 2022 | AlphaTensor | Nature | Google DeepMind | `L2` | `RL & Training` `Search & Evolution` `Domain-Specific Agents` | [paper](https://www.nature.com/articles/s41586-022-05172-4) · [blog](https://deepmind.google/blog/discovering-novel-algorithms-with-alphatensor/) · [code](https://github.com/google-deepmind/alphatensor) |
+| 2022 | AlphaTensor | Nature | DeepMind | `L2` | `RL & Training` `Search & Evolution` `Domain-Specific Agents` | [paper](https://www.nature.com/articles/s41586-022-05172-4) · [blog](https://deepmind.google/blog/discovering-novel-algorithms-with-alphatensor/) · [code](https://github.com/google-deepmind/alphatensor) |
 
 ## Context Engineering & Harness
 
@@ -454,7 +454,7 @@
 | 2024 | The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery | arXiv | Sakana AI / University of Oxford / University of British Columbia / Vector Institute | `L1` | `Search & Evolution` `Domain-Specific Agents` | [paper](https://arxiv.org/abs/2408.06292) · [blog](https://sakana.ai/ai-scientist/) · [code](https://github.com/SakanaAI/AI-Scientist) |
 | 2024 | WarpDrive: An Agentic Workflow for Ninja GPU Transformations | NeurIPS 2024 ML for Systems (invited talk) | NVIDIA | `L2` | `Domain-Specific Agents` `Context Engineering & Harness` | [paper](https://mlforsystems.org/assets/papers/neurips2024/paper32.pdf) · [blog](https://mlforsystems.org/neurips2024/schedule.html) · [blog](https://neurips.cc/virtual/2024/workshop/84699) |
 | 2023 | AlphaDev | Nature | Google DeepMind | `L2` | `RL & Training` `Search & Evolution` `Domain-Specific Agents` | [paper](https://www.nature.com/articles/s41586-023-06004-9) · [blog](https://deepmind.google/blog/alphadev-discovers-faster-sorting-algorithms/) · [code](https://github.com/google-deepmind/alphadev) |
-| 2022 | AlphaTensor | Nature | Google DeepMind | `L2` | `RL & Training` `Search & Evolution` `Domain-Specific Agents` | [paper](https://www.nature.com/articles/s41586-022-05172-4) · [blog](https://deepmind.google/blog/discovering-novel-algorithms-with-alphatensor/) · [code](https://github.com/google-deepmind/alphatensor) |
+| 2022 | AlphaTensor | Nature | DeepMind | `L2` | `RL & Training` `Search & Evolution` `Domain-Specific Agents` | [paper](https://www.nature.com/articles/s41586-022-05172-4) · [blog](https://deepmind.google/blog/discovering-novel-algorithms-with-alphatensor/) · [code](https://github.com/google-deepmind/alphatensor) |
 
 ## General Agent Capability
 
