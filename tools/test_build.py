@@ -1,11 +1,31 @@
-"""Regression coverage for institution-only Org cells.
+"""Regression coverage for catalog page generation.
 
 Run with: python3 -m unittest discover -s tools -p 'test_*.py'
 """
 
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 from build import render_org, render_pr_table, render_works_table
+
+
+class GeneratedPageTests(unittest.TestCase):
+    def test_crlf_page_fails_build_check(self):
+        with TemporaryDirectory() as directory:
+            command = [sys.executable, str(Path(__file__).with_name("build.py")),
+                       "--out-dir", directory]
+            subprocess.run([*command, "--write"], capture_output=True, check=True)
+            page = Path(directory) / "agent-methods.md"
+            contents = page.read_bytes()
+            self.assertNotIn(b"\r", contents)
+            page.write_bytes(contents.replace(b"\n", b"\r\n"))
+
+            result = subprocess.run([*command, "--check"], capture_output=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"agent-methods.md", result.stderr)
 
 
 class OrganizationRenderingTests(unittest.TestCase):
@@ -32,7 +52,8 @@ class OrganizationRenderingTests(unittest.TestCase):
             "id": "slug:2026-example", "title": "Example Work", "year": 2026,
             "institutions": ["Example University"], "authors": ["Ada Example"],
             "org_raw": "Ada Example — Old Organization",
-            "pr": {"url": "https://example.org/pr/1", "repo_display": "example/repo"},
+            "pr": {"url": "https://example.org/pr/1", "repo_display": "example/repo",
+                   "merge_status": "merged"},
         }
         tables = [render_works_table([entry], view, tags) for view, tags in
                   (("part1", "facets"), ("part2", "goals"), ("part3", "measures"))]
@@ -42,6 +63,24 @@ class OrganizationRenderingTests(unittest.TestCase):
                 self.assertIn("| Example University |", table)
                 self.assertNotIn("Ada Example", table)
                 self.assertNotIn("Old Organization", table)
+
+
+class LandedPRTests(unittest.TestCase):
+    def test_only_confirmed_merges_are_published(self):
+        def entry(title, **metadata):
+            return {"id": title, "title": title, "year": 2026,
+                    "pr": {"url": f"https://example.org/{title}", **metadata}}
+
+        merged = entry("accepted", state="closed", merge_status="merged")
+        others = [entry("declined", state="closed", merge_status="unmerged"),
+                  entry("pending", state="open", merge_status="unmerged"),
+                  entry("legacy", state="closed"), entry("unknown", merge_status="unknown"),
+                  {"title": "paper", "pr": None}]
+        table = render_pr_table([merged, *others])
+        self.assertIn("[accepted](https://example.org/accepted)", table)
+        for other in others:
+            with self.subTest(title=other["title"]):
+                self.assertNotIn(other["title"], table)
 
 
 if __name__ == "__main__":

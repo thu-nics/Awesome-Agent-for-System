@@ -213,9 +213,11 @@ def render_works_table(entries: list[dict], view: str, tags_key: str) -> str:
 
 
 def render_pr_table(entries: list[dict]) -> str:
+    """Render the Agent-Landed table from confirmed upstream merges."""
+    merged = [e for e in entries if (e.get("pr") or {}).get("merge_status") == "merged"]
     out = ["| Year | PR | Repo | Org | Level | Goal |", "|---|---|---|---|---|---|"]
-    for e in sort_entries(entries):
-        pr = e.get("pr") or {}
+    for e in sort_entries(merged):
+        pr = e["pr"]
         title = esc(e["title"])
         url = pr.get("url") or ""
         cell = f"[{title}]({url})" if url else title
@@ -604,7 +606,7 @@ def build_part(tax: dict, entries: list[dict], part: str,
         for section in p["sections"]:
             blocks.append(f"## {section['name']}\n\n*{section['blurb']}*")
             if section.get("kind") == "pr":
-                blocks.append(render_pr_table([e for e in entries if e.get("pr")]))
+                blocks.append(render_pr_table(entries))
                 continue
             rows = [e for e in entries
                     if e.get(view) and e[view].get("section") == section["name"]]
@@ -664,7 +666,7 @@ def main() -> int:
 
     if args.write:
         for name, text in pages:
-            (args.out_dir / name).write_text(text, encoding="utf-8")
+            (args.out_dir / name).write_bytes(text.encode("utf-8"))
         written = "、".join(f"{name} {len(text.splitlines())} 行" for name, text in pages)
         print(f"写入 {len(pages)} 个页面：{len(entries)} 条目、{len(results)} 次测量；{written}")
         return 0
@@ -672,7 +674,7 @@ def main() -> int:
     drift: list[tuple[str, str, str]] = []
     for name, text in pages:
         path = args.out_dir / name
-        current = path.read_text(encoding="utf-8") if path.exists() else ""
+        current = path.read_bytes().decode("utf-8") if path.exists() else ""
         if current != text:
             drift.append((name, current, text))
 
@@ -693,6 +695,9 @@ def main() -> int:
             fromfile=f"{name}（现状）", tofile=f"{name}（由 data/ 重算）",
             lineterm="", n=2,
         ))
+        if not diff:
+            sys.stderr.write(f"\n{name} 的行尾格式有差异，请运行 python3 tools/build.py --write 重新生成。\n")
+            continue
         head = diff[:200]
         sys.stderr.write("\n" + "\n".join(head) + "\n")
         if len(diff) > len(head):
