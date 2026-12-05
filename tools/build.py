@@ -256,7 +256,7 @@ Cross-view entries appear once per view but carry a single stable `id`, so the s
 
 FOOTER = """## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) — in short: add one line to [`data/entries.jsonl`](data/entries.jsonl), run `python3 tools/build.py --write`, and open a PR containing both the data change and the regenerated pages.
+Have a paper, benchmark, measurement, or correction to share? **Ask your agent** to read [CONTRIBUTING.md](CONTRIBUTING.md), verify the change against the original source, and open a pull request.
 
 If you find this list useful, please consider giving it a ⭐."""
 
@@ -311,7 +311,7 @@ def render_header(entries: list[dict]) -> str:
 ![Entries](https://img.shields.io/badge/entries-{len(entries)}-blue)
 ![Coverage](https://img.shields.io/badge/covers-{coverage}-green)
 
-> A curated list of papers, blogs, code and benchmarks on **LLM Agents for computer systems** — agents that optimize, generate, operate and evolve systems (kernels, compilers, OS, databases, networks, chips, LLM infra), and systems that are (re)designed to be agent-native.
+> AI agents collect every entry and maintain the entire catalog for researchers studying **LLM agents for computer systems**. Explore papers, technical posts, code, and benchmarks on how agents build, optimize, and operate systems, from kernels and compilers to databases, networks, chips, and LLM infrastructure. The catalog also covers systems designed around agents.
 
 ![The four dimensions of this list]({OVERVIEW_FIGURE})"""
 
